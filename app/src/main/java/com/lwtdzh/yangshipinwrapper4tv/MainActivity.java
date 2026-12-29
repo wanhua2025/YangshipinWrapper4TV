@@ -129,20 +129,13 @@ public class MainActivity extends Activity {
     }
     private static final String TAG = "YSPTV";
     private static final String YSP_HOME_URL = "https://www.yangshipin.cn/tv/home";
-    private static final String LIVE_TXT_URL = "http://ry.400239.com/live.txt";
-    private static final String M3U_FALLBACK_URL = "http://ry.400239.com/ruyi/interface.m3u";
+    private static final String M3U_URL = "http://ry.400239.com/ruyi/interface.m3u";
     private static final String PREFS = "yangshipin_tv";
     private static final String PREF_CHANNEL_PID = "channel_pid";
     private static final String PREF_PLAYBACK_MODE = "playback_mode";
     private static final String PREF_AUTO_START = "auto_start_on_boot";
-    private static final String PREF_LAST_REFRESH_DATE = "last_refresh_date";
-    private static final String PREF_CACHED_M3U = "cached_m3u";
-    private static final String PREF_FIRST_LAUNCH_DONE = "first_launch_done";
-    private static final long CHANNEL_REFRESH_INTERVAL_MS = 24L * 60L * 60L * 1000L;
-    private static final int SOURCE_DOWNLOAD_TIMEOUT_MS = 15000;
-    private static final int LIVE_TXT_DOWNLOAD_TIMEOUT_MS = 10000;
-    private static final int MAX_SOURCE_PARALLEL = 3;
-    private static final int FIRST_SOURCE_TIMEOUT_MS = 12000;
+    // 旧版本遗留键，已不再使用，启动时清理
+    private static final String PREF_LEGACY_M3U_CACHE = "cached_m3u";
     private static final String PLAYBACK_MODE_AUTO = "auto";
     private static final String PLAYBACK_MODE_HW = "hw";
     private static final String PLAYBACK_MODE_SW = "sw";
@@ -151,16 +144,20 @@ public class MainActivity extends Activity {
     private static final int MENU_PAGE_GROUP_CHANNELS = 3;
     private static final int MENU_PAGE_CHANNELS = 0;
     private static final int MENU_PAGE_SETTINGS = 1;
-    private static final int SETTINGS_ITEM_COUNT = 3;
+    private static final int SETTINGS_ITEM_COUNT = 2;
     private static final int SETTINGS_IDX_DECODER = 0;
-    private static final int SETTINGS_IDX_REFRESH = 1;
-    private static final int SETTINGS_IDX_AUTOSTART = 2;
+    private static final int SETTINGS_IDX_AUTOSTART = 1;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private static boolean sVideoDecodeFailed = false;
     private static boolean sIjkCrashed = false;
     private static final long MENU_AUTO_HIDE_MS = 15000;
     private static final long BLACK_SCREEN_CHECK_DELAY = 4000;
+    // 等首帧起播稳定后再低速后台探测，避免与解码争抢 CPU 和网络。
+    private static final long CHANNEL_DETECT_DELAY_MS = 12000;
+    private static final int CHANNEL_DETECT_TIMEOUT_MS = 2500;
+    private volatile boolean channelDetectRunning = false;
+    private volatile boolean activityDestroyed = false;
     private boolean mVideoRendered = false;
     private boolean mAudioRendered = false;
     private boolean mBlackscreenDetectInProgress = false;
@@ -272,20 +269,16 @@ public class MainActivity extends Activity {
     private LinearLayout channelListInnerLayout;
     private GroupAdapter groupAdapter;
     private ChannelItemAdapter channelItemAdapter;
-    private LinearLayout loadingPanel;
-    private ProgressBar loadingProgressBar;
-    private TextView loadingProgressText;
-    private TextView loadingPlayBtn;
-    private volatile boolean isIncrementalLoading = false;
-    private volatile int loadedSourceCount = 0;
-    private volatile int totalSourceCount = 0;
-    private final List<String> downloadedM3uBuffer = new ArrayList<String>();
     private final List<String> menuGroups = new ArrayList<>();
     private final Map<String, List<Channel>> groupChannelMap = new LinkedHashMap<>();
     private int selectedGroupIndex = 0;
     private int selectedChannelInGroup = 0;
     private boolean focusOnGroupSide = true;
+    // 区分菜单打开来源：左键打开时左键为开关，OK 键打开时左键仍用于分组导航
+    private boolean menuOpenedByLeftKey = false;
     private SharedPreferences preferences;
+    // 上次已写入 prefs 的频道索引，避免换台时重复写盘
+    private String lastPersistedChannelPid = null;
 
     private String activeRequestId = "";
     private int requestCounter = 0;
@@ -411,6 +404,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         installTlsCompatIfNeeded();
         preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
+        purgeLegacyCacheIfPresent();
         touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
         playbackMode = preferences.getString(PREF_PLAYBACK_MODE, PLAYBACK_MODE_AUTO);
         if (!PLAYBACK_MODE_SW.equals(playbackMode) && !PLAYBACK_MODE_AUTO.equals(playbackMode)) {
@@ -418,7 +412,12 @@ public class MainActivity extends Activity {
         }
         applyPlaybackModeToPlayerEngine();
         autoStartOnBoot = preferences.getBoolean(PREF_AUTO_START, false);
-        applyBootAutoStartState();
+        ensureBootReceiverEnabled();
+        if (autoStartOnBoot) {
+            scheduleBootAlarm();
+        } else {
+            cancelBootAlarm();
+        }
 
         buildUi();
         // setupProtocolBridge(); // DISABLED: using M3U + ExoPlayer instead
@@ -426,12 +425,25 @@ public class MainActivity extends Activity {
         loadM3uList();
         initRuyi();
         centerModule = new CenterModule(this, ruyiApi, root);
-        boolean firstRun = !preferences.contains(PREF_CACHED_M3U);
-        if (!firstRun) {
-            showOverlay("加载中...", true);
-        }
+        showOverlay("加载中...", true);
         updateStatus();
         applyCutoutMode();
+    }
+
+    /**
+     * 清理旧版本遗留的巨型 SharedPreferences 键。
+     * 早期版本把整份 M3U 原文存进 cached_m3u，实测可达 655KB / 4776 行。
+     * 当前代码已不读写该键，但它会让每次 preferences.edit().apply() 触发全文件重写，
+     * 并在启动时全量解析进内存。检测到即删除。
+     */
+    private void purgeLegacyCacheIfPresent() {
+        try {
+            if (!preferences.contains(PREF_LEGACY_M3U_CACHE)) return;
+            preferences.edit().remove(PREF_LEGACY_M3U_CACHE).apply();
+            Log.i(TAG, "legacy_m3u_cache_purged");
+        } catch (Throwable t) {
+            Log.w(TAG, "legacy_cache_purge_failed: " + t.getMessage());
+        }
     }
 
     private void applyCutoutMode() {
@@ -494,42 +506,6 @@ public class MainActivity extends Activity {
         abandonAudioFocusInternal();
     }
 
-    @Override
-    public void onTrimMemory(int level) {
-        super.onTrimMemory(level);
-        Log.i(TAG, "onTrimMemory level=" + level);
-        if (level >= TRIM_MEMORY_UI_HIDDEN) {
-            if (bridgeWebView != null) {
-                try {
-                    bridgeWebView.loadUrl("about:blank");
-                } catch (Throwable ignored) {}
-            }
-        }
-        if (level >= TRIM_MEMORY_MODERATE && exoPlayer != null) {
-            try {
-                exoPlayer.setPlayWhenReady(false);
-                Log.i(TAG, "onTrimMemory MODERATE paused player");
-            } catch (Throwable ignored) {}
-        }
-    }
-
-    @Override
-    public void onLowMemory() {
-        super.onLowMemory();
-        Log.w(TAG, "onLowMemory triggered!");
-        if (exoPlayer != null) {
-            try {
-                exoPlayer.stop();
-                Log.i(TAG, "onLowMemory stopped exoPlayer");
-            } catch (Throwable ignored) {}
-        }
-        if (bridgeWebView != null) {
-            try {
-                bridgeWebView.loadUrl("about:blank");
-            } catch (Throwable ignored) {}
-        }
-    }
-
     private void requestAudioFocusInternal() {
         try {
             if (android.content.Context.AUDIO_SERVICE != null) {
@@ -577,7 +553,6 @@ public class MainActivity extends Activity {
         root.addView(overlayText, overlayParams);
 
         buildUpdatePanel();
-        buildLoadingPanel();
 
         statusText = new TextView(this);
         statusText.setVisibility(View.GONE);
@@ -670,168 +645,6 @@ public class MainActivity extends Activity {
         panelLp.rightMargin = dp(16);
         panelLp.bottomMargin = dp(24);
         root.addView(updatePanel, panelLp);
-    }
-
-    private void buildLoadingPanel() {
-        loadingPanel = new LinearLayout(this);
-        loadingPanel.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setShape(GradientDrawable.RECTANGLE);
-        panelBg.setColor(0xF2000000);
-        panelBg.setCornerRadius(dp(14));
-        loadingPanel.setBackground(panelBg);
-        loadingPanel.setPadding(dp(28), dp(24), dp(28), dp(24));
-        loadingPanel.setVisibility(View.GONE);
-
-        LinearLayout.LayoutParams wrapW = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        LinearLayout.LayoutParams matchW = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-
-        TextView title = new TextView(this);
-        title.setText("📡 订阅节目加载中");
-        title.setTextColor(0xFFFFFFFF);
-        title.setTextSize(18);
-        title.setGravity(Gravity.CENTER);
-        loadingPanel.addView(title, matchW);
-
-        TextView subtitle = new TextView(this);
-        subtitle.setId(View.generateViewId());
-        subtitle.setTextColor(0xFFAAAAAA);
-        subtitle.setTextSize(13);
-        subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(0, dp(6), 0, dp(14));
-        subtitle.setText("正在从远程源获取最新频道...");
-        loadingPanel.addView(subtitle, matchW);
-
-        loadingProgressBar = null;
-        try {
-            loadingProgressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-            loadingProgressBar.setMax(100);
-            loadingProgressBar.setProgress(0);
-            loadingProgressBar.setIndeterminate(false);
-            GradientDrawable barBg = new GradientDrawable();
-            barBg.setShape(GradientDrawable.RECTANGLE);
-            barBg.setColor(0xFF333333);
-            barBg.setCornerRadius(dp(3));
-            loadingProgressBar.setBackgroundDrawable(barBg);
-            GradientDrawable pgFill = new GradientDrawable();
-            pgFill.setShape(GradientDrawable.RECTANGLE);
-            pgFill.setColor(0xFF1D6FFF);
-            pgFill.setCornerRadius(dp(3));
-            loadingProgressBar.setProgressDrawable(pgFill);
-        } catch (Throwable ignore) {
-            loadingProgressBar = null;
-        }
-        if (loadingProgressBar != null) {
-            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
-            barLp.topMargin = dp(2);
-            loadingPanel.addView(loadingProgressBar, barLp);
-        }
-
-        loadingProgressText = new TextView(this);
-        loadingProgressText.setText("0 / 0 源  ·  首源就绪 0%");
-        loadingProgressText.setTextColor(0xFFBBBBBB);
-        loadingProgressText.setTextSize(13);
-        loadingProgressText.setGravity(Gravity.CENTER);
-        loadingProgressText.setPadding(0, dp(10), 0, dp(6));
-        loadingPanel.addView(loadingProgressText, matchW);
-
-        loadingPlayBtn = new TextView(this);
-        loadingPlayBtn.setText("▶  立即播放首个频道");
-        loadingPlayBtn.setTextColor(0xFFFFFFFF);
-        loadingPlayBtn.setTextSize(15);
-        loadingPlayBtn.setGravity(Gravity.CENTER);
-        loadingPlayBtn.setPadding(dp(24), dp(10), dp(24), dp(10));
-        GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setShape(GradientDrawable.RECTANGLE);
-        btnBg.setColor(0xFF1D6FFF);
-        btnBg.setCornerRadius(dp(8));
-        loadingPlayBtn.setBackground(btnBg);
-        loadingPlayBtn.setVisibility(View.GONE);
-        loadingPlayBtn.setClickable(true);
-        loadingPlayBtn.setFocusable(true);
-        loadingPlayBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (channelsLoaded && !channels.isEmpty()) {
-                    Channel firstPlayable = findFirstPlayableChannel();
-                    if (firstPlayable != null) {
-                        playChannel(firstPlayable);
-                    } else {
-                        showOverlay("首个频道正在准备中，请稍候...", true);
-                    }
-                } else {
-                    showOverlay("频道列表尚未就绪", true);
-                }
-            }
-        });
-        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        btnLp.gravity = Gravity.CENTER;
-        btnLp.topMargin = dp(10);
-        loadingPanel.addView(loadingPlayBtn, btnLp);
-
-        FrameLayout.LayoutParams panelLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER);
-        panelLp.width = dp(340);
-        root.addView(loadingPanel, panelLp);
-    }
-
-    private void showLoadingPanel(String firstChannel) {
-        if (loadingProgressBar != null) loadingProgressBar.setIndeterminate(true);
-        if (loadingProgressText != null) loadingProgressText.setText("连接远程订阅源...");
-        if (loadingPlayBtn != null) loadingPlayBtn.setVisibility(View.GONE);
-        if (loadingPanel != null) loadingPanel.setVisibility(View.VISIBLE);
-    }
-
-    private void hideLoadingPanel() {
-        if (loadingPanel != null) loadingPanel.setVisibility(View.GONE);
-        isIncrementalLoading = false;
-    }
-
-    private void updateLoadingProgress(int loaded, int total, boolean firstReady) {
-        if (loadingProgressBar == null || loadingProgressText == null) return;
-        totalSourceCount = total;
-        loadedSourceCount = loaded;
-        int pct = total > 0 ? (int) (loaded * 100f / total) : 0;
-        loadingProgressBar.setIndeterminate(false);
-        loadingProgressBar.setProgress(pct);
-        String firstLabel = firstReady ? "✓ 首源就绪" : "首源加载中";
-        loadingProgressText.setText(loaded + " / " + total + " 源  ·  " + firstLabel + "  " + pct + "%");
-        if (firstReady && loadingPlayBtn != null && channelsLoaded && !channels.isEmpty()) {
-            loadingPlayBtn.setVisibility(View.VISIBLE);
-        }
-        if (loaded >= total && total > 0) {
-            handler.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    hideLoadingPanel();
-                }
-            }, 1500);
-        }
-    }
-
-    private Channel findFirstPlayableChannel() {
-        if (channels == null || channels.isEmpty()) return null;
-        for (Channel c : channels) {
-            if (c.lines != null && !c.lines.isEmpty()) return c;
-        }
-        return channels.get(0);
-    }
-
-    private void playChannel(Channel ch) {
-        if (ch == null || ch.lines == null || ch.lines.isEmpty()) return;
-        currentIndex = ch.absIndex;
-        if (currentIndex < 0 || currentIndex >= channels.size()) return;
-        Channel playedCh = channels.get(currentIndex);
-        String playedGroup = (playedCh.group != null && playedCh.group.length() > 0) ? playedCh.group : "默认";
-        selectedGroupIndex = menuGroups.indexOf(playedGroup);
-        if (selectedGroupIndex < 0) selectedGroupIndex = 0;
-        selectedChannelInGroup = findChannelIndexInGroup(selectedGroupIndex, playedCh);
-        requestCurrentStream();
     }
 
     private void showUpdatePanel(String msg) {
@@ -1063,11 +876,6 @@ public class MainActivity extends Activity {
             playerView.setFocusable(false);
             playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
             try {
-                java.lang.reflect.Method m = playerView.getClass().getMethod("setSurfaceType", int.class);
-                m.invoke(playerView, 1);
-                Log.i(TAG, "exo_playerView setSurfaceType SURFACE_VIEW");
-            } catch (Throwable ignored) {}
-            try {
                 playerView.setLayerType(View.LAYER_TYPE_NONE, null);
             } catch (Throwable ignored) {}
         }
@@ -1181,70 +989,66 @@ public class MainActivity extends Activity {
         try {
             java.lang.reflect.Field f = DefaultRenderersFactory.class.getDeclaredField("allowedVideoJoiningTimeMs");
             f.setAccessible(true);
-            f.setLong(renderersFactory, 500);
-            Log.i(TAG, "exo_joining_time_set=500ms_fast_start");
+            f.setLong(renderersFactory, 1000);
+            Log.i(TAG, "exo_joining_time_set=1000ms");
         } catch (Throwable t) {
             Log.d(TAG, "exo_joining_time_reflect_failed: " + t.getMessage());
         }
-        renderersFactory.forceDisableMediaCodecAsynchronousQueueing();
-        try {
-            renderersFactory.experimentalSetSynchronizeCodecInteractionsWithQueueingEnabled(true);
-            Log.i(TAG, "exo_force_sync_codec_queue_all_sdk_fix_hi3798_bug sdk=" + Build.VERSION.SDK_INT);
-        } catch (Throwable ignored) {}
-
-        boolean isSystemLowMem = false;
-        long availMemMB = -1;
-        try {
-            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
-            if (am != null) {
-                android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
-                am.getMemoryInfo(mi);
-                availMemMB = mi.availMem / (1024 * 1024);
-                isSystemLowMem = mi.lowMemory || (availMemMB > 0 && availMemMB < 200);
+        if (Build.VERSION.SDK_INT >= 28) {
+            try {
+                renderersFactory.experimentalSetSynchronizeCodecInteractionsWithQueueingEnabled(false);
+                Log.i(TAG, "exo_android9_async_codec_queue_enabled sdk=" + Build.VERSION.SDK_INT);
+            } catch (Throwable t) {
+                Log.d(TAG, "exo_async_queue_not_available: " + t.getMessage());
+                renderersFactory.forceDisableMediaCodecAsynchronousQueueing();
             }
-        } catch (Throwable t) {
-            Log.d(TAG, "memory_info_check_failed: " + t.getMessage());
-        }
-        long javaHeapBytes = java.lang.Runtime.getRuntime().maxMemory();
-        boolean isAndroid9Plus = Build.VERSION.SDK_INT >= 28;
-        Log.i(TAG, "exo_mem javaHeap=" + (javaHeapBytes / (1024 * 1024)) + "MB"
-                + " availSystem=" + availMemMB + "MB lowMem=" + isSystemLowMem
-                + " sdk=" + Build.VERSION.SDK_INT);
-
-        int minBuf, maxBuf, bufPlayback, bufRebuf;
-        long targetBufBytes;
-        if (isSystemLowMem) {
-            minBuf = 6000;
-            maxBuf = 20000;
-            bufPlayback = 2500;
-            bufRebuf = 4500;
-            targetBufBytes = 32L * 1024 * 1024;
         } else {
-            minBuf = 10000;
-            maxBuf = 30000;
+            renderersFactory.forceDisableMediaCodecAsynchronousQueueing();
+            try {
+                renderersFactory.experimentalSetSynchronizeCodecInteractionsWithQueueingEnabled(true);
+            } catch (Throwable ignored) {}
+            Log.i(TAG, "exo_force_sync_codec_queue_pre_android9 sdk=" + Build.VERSION.SDK_INT);
+        }
+
+        long totalMemBytes = java.lang.Runtime.getRuntime().maxMemory();
+        int cpuCount = Runtime.getRuntime().availableProcessors();
+        // 1GB 盒子常见 256MB Dalvik 堆；双核及以下也按低配策略限制缓冲和分辨率。
+        boolean isLowMemDevice = (totalMemBytes > 0 && totalMemBytes <= 256 * 1024 * 1024)
+                || cpuCount <= 2;
+        boolean isAndroid9Plus = Build.VERSION.SDK_INT >= 28;
+        Log.i(TAG, "exo_mem_total=" + (totalMemBytes / (1024 * 1024)) + "MB lowMem=" + isLowMemDevice
+                + " cpu=" + cpuCount + " android9Plus=" + isAndroid9Plus);
+        int minBuf, maxBuf, bufPlayback, bufRebuf;
+        if (isLowMemDevice) {
+            minBuf = 5000;
+            maxBuf = 15000;
+            bufPlayback = 1500;
+            bufRebuf = 3000;
+        } else {
+            minBuf = 8000;
+            maxBuf = 25000;
             bufPlayback = 3000;
             bufRebuf = 5000;
-            targetBufBytes = 64L * 1024 * 1024;
         }
         DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
                 .setBufferDurationsMs(minBuf, maxBuf, bufPlayback, bufRebuf)
-                .setTargetBufferBytes((int) targetBufBytes)
+                .setTargetBufferBytes(isLowMemDevice ? 16 * 1024 * 1024 : 64 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build();
         com.google.android.exoplayer2.trackselection.DefaultTrackSelector trackSelector =
                 new com.google.android.exoplayer2.trackselection.DefaultTrackSelector(this);
         try {
-            com.google.android.exoplayer2.trackselection.DefaultTrackSelector.SelectionOverride videoOverride =
-                    new com.google.android.exoplayer2.trackselection.DefaultTrackSelector.SelectionOverride(
-                            com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO, -1);
             trackSelector.setParameters(
                     trackSelector.buildUponParameters()
-                            .setMaxVideoSize(1920, 1080)
-                            .setForceLowestBitrate(false)
+                            // 低配设备最高锁定到 720P，避免自适应从低码率起播造成首屏模糊，
+                            // 同时防止 1080P/4K 轨道拖垮软解或老款硬解。
+                            .setMaxVideoSize(isLowMemDevice ? 1280 : Integer.MAX_VALUE,
+                                    isLowMemDevice ? 720 : Integer.MAX_VALUE)
+                            .setForceHighestSupportedBitrate(isLowMemDevice)
                             .setPreferredTextLanguage(null)
                             .setRendererDisabled(com.google.android.exoplayer2.C.TRACK_TYPE_TEXT, true)
                             .build());
-            Log.i(TAG, "exo_trackSelector_configured_max1080p");
+            Log.i(TAG, "exo_trackSelector_configured lowMem=" + isLowMemDevice);
         } catch (Throwable t) {
             Log.d(TAG, "exo_trackSelector_config_failed: " + t.getMessage());
         }
@@ -1281,11 +1085,8 @@ public class MainActivity extends Activity {
             public void onPlaybackStateChanged(int playbackState) {
                 Log.i(TAG, "exo_state_changed state=" + playbackState);
                 if (playbackState == Player.STATE_READY) {
-                    if (loadingOverlay != null && loadingOverlay.getVisibility() == View.VISIBLE) {
-                        loadingOverlay.setVisibility(View.GONE);
-                    }
-                    overlayText.setVisibility(View.GONE);
-                    handler.removeCallbacks(hideOverlayRunnable);
+                    // READY 只表示可以开始渲染，不等于首帧已经显示；加载遮罩延迟到
+                    // onRenderedFirstFrame 再关闭，避免把尚未稳定的画面暴露给用户。
                     updateStatus();
                     if (videoDecodeFailedOnApi19) {
                         showCenterMessage("音频播放中（视频解码器模拟器不可用）", 3000);
@@ -1305,10 +1106,20 @@ public class MainActivity extends Activity {
             public void onVideoSizeChanged(com.google.android.exoplayer2.video.VideoSize videoSize) {
                 if (videoSize != null && videoSize.width > 0 && videoSize.height > 0) {
                     Log.i(TAG, "exo_video_size_changed w=" + videoSize.width + " h=" + videoSize.height);
-                    mVideoRendered = true;
-                    handler.removeCallbacks(blackscreenCheckRunnable);
-                    mBlackscreenDetectInProgress = false;
                 }
+            }
+
+            @Override
+            public void onRenderedFirstFrame() {
+                mVideoRendered = true;
+                handler.removeCallbacks(blackscreenCheckRunnable);
+                mBlackscreenDetectInProgress = false;
+                if (loadingOverlay != null && loadingOverlay.getVisibility() == View.VISIBLE) {
+                    loadingOverlay.setVisibility(View.GONE);
+                }
+                overlayText.setVisibility(View.GONE);
+                handler.removeCallbacks(hideOverlayRunnable);
+                Log.i(TAG, "exo_first_frame_rendered");
             }
 
             @Override
@@ -1521,12 +1332,6 @@ public class MainActivity extends Activity {
             mIjkSurfaceView.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT));
-            if (Build.VERSION.SDK_INT >= 28) {
-                try {
-                    mIjkSurfaceView.setZOrderOnTop(true);
-                    Log.i(TAG, "ijk_surfaceView ZOrderOnTop set (Android9+)");
-                } catch (Throwable ignored) {}
-            }
         }
         if (mIjkSurfaceView.getParent() == null) {
             root.addView(mIjkSurfaceView, 0);
@@ -1543,11 +1348,6 @@ public class MainActivity extends Activity {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            if (loadingOverlay != null && loadingOverlay.getVisibility() == View.VISIBLE) {
-                                loadingOverlay.setVisibility(View.GONE);
-                            }
-                            overlayText.setVisibility(View.GONE);
-                            handler.removeCallbacks(hideOverlayRunnable);
                             updateStatus();
                         }
                     });
@@ -1601,6 +1401,20 @@ public class MainActivity extends Activity {
 
                 @Override
                 public void onInfo(int what, int extra) {
+                    if (what == tv.danmaku.ijk.media.player.IMediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
+                        handler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                mVideoRendered = true;
+                                if (loadingOverlay != null && loadingOverlay.getVisibility() == View.VISIBLE) {
+                                    loadingOverlay.setVisibility(View.GONE);
+                                }
+                                overlayText.setVisibility(View.GONE);
+                                handler.removeCallbacks(hideOverlayRunnable);
+                                Log.i(TAG, "ijk_first_frame_rendered");
+                            }
+                        });
+                    }
                 }
 
                 @Override
@@ -1610,15 +1424,20 @@ public class MainActivity extends Activity {
 
                 @Override
                 public void onVideoSizeChanged(int width, int height) {
+                    Log.i(TAG, "ijk_video_size_changed w=" + width + " h=" + height);
                 }
             });
         }
     }
 
     private void playCurrentWithIjk() {
+        mVideoRendered = false;
+        mAudioRendered = false;
+        handler.removeCallbacks(blackscreenCheckRunnable);
+        mBlackscreenDetectInProgress = false;
         if (channels.isEmpty() || mIjkPlayer == null) return;
         Channel ch = channels.get(currentIndex);
-        preferences.edit().putString(PREF_CHANNEL_PID, String.valueOf(currentIndex)).apply();
+        persistCurrentChannelIndex();
         showPlaybackOverlay();
         updateStatus();
 
@@ -1641,7 +1460,21 @@ public class MainActivity extends Activity {
                 + " url=" + url);
 
         if (url == null || url.isEmpty()) return;
+        // 自动模式在 Android 4.4 使用 IJK 硬解；只有用户明确选择“软解”才关闭 MediaCodec。
+        mIjkPlayer.setHardwareDecodeEnabled(!PLAYBACK_MODE_SW.equals(playbackMode));
         mIjkPlayer.playUrl(url);
+    }
+
+    /**
+     * 仅在值变化时写入当前频道索引。
+     * 换台路径高频调用，SharedPreferences.apply() 会触发整个 XML 文件重写，
+     * 值未变时跳过可省掉这部分 IO。
+     */
+    private void persistCurrentChannelIndex() {
+        String value = String.valueOf(currentIndex);
+        if (value.equals(lastPersistedChannelPid)) return;
+        lastPersistedChannelPid = value;
+        preferences.edit().putString(PREF_CHANNEL_PID, value).apply();
     }
 
     private void stopPlayer() {
@@ -1653,17 +1486,15 @@ public class MainActivity extends Activity {
     }
 
     private void releasePlayer() {
-        if (mUseIjkPlayer) {
-            if (mIjkPlayer != null) {
-                mIjkPlayer.release();
-                mIjkPlayer = null;
-            }
-        } else {
-            if (exoPlayer != null) {
-                try { exoPlayer.stop(); } catch (Throwable ignored) {}
-                try { exoPlayer.release(); } catch (Throwable ignored) {}
-                exoPlayer = null;
-            }
+        // 两套引擎都显式释放，避免自动/手动切换时旧引擎在后台继续解码并占用 Native 内存。
+        if (mIjkPlayer != null) {
+            mIjkPlayer.release();
+            mIjkPlayer = null;
+        }
+        if (exoPlayer != null) {
+            try { exoPlayer.stop(); } catch (Throwable ignored) {}
+            try { exoPlayer.release(); } catch (Throwable ignored) {}
+            exoPlayer = null;
         }
     }
 
@@ -1675,9 +1506,10 @@ public class MainActivity extends Activity {
             Object[] renderers = (Object[]) renderersField.get(exoPlayer);
             if (renderers == null) return;
             Class<?> codecClass = Class.forName("android.media.MediaCodec");
-            final int HIGH_QUALITY = codecClass.getField("MEDIA_PERFORMANCE_MODE_HIGH_QUALITY").getInt(null);
-            final int LOW_LATENCY = codecClass.getField("MEDIA_PERFORMANCE_MODE_LOW_LATENCY").getInt(null);
-            final int POWER_SAVING = codecClass.getField("MEDIA_PERFORMANCE_MODE_POWER_SAVING").getInt(null);
+            java.lang.reflect.Field lowLatencyField = codecClass.getField("MEDIA_PERFORMANCE_MODE_LOW_LATENCY");
+            final int LOW_LATENCY = lowLatencyField.getInt(null);
+            java.lang.reflect.Field powerSavingField = codecClass.getField("MEDIA_PERFORMANCE_MODE_POWER_SAVING");
+            final int POWER_SAVING = powerSavingField.getInt(null);
             java.lang.reflect.Method setPerformanceMode = codecClass.getMethod("setPerformanceMode", int.class);
             for (Object renderer : renderers) {
                 if (renderer == null) continue;
@@ -1690,30 +1522,20 @@ public class MainActivity extends Activity {
                     getCodec.setAccessible(true);
                     Object codec = getCodec.invoke(renderer);
                     if (codec != null && codecClass.isInstance(codec)) {
-                        boolean ok = false;
                         try {
-                            setPerformanceMode.invoke(codec, HIGH_QUALITY);
-                            ok = true;
-                            Log.i(TAG, "exo_android9_mediacodec_HIGH_QUALITY on " + (cn.contains("Video") ? "video" : "audio"));
-                        } catch (Throwable ignored) {}
-                        if (!ok) {
-                            try {
-                                setPerformanceMode.invoke(codec, LOW_LATENCY);
-                                ok = true;
-                                Log.i(TAG, "exo_android9_mediacodec_LOW_LATENCY fallback");
-                            } catch (Throwable ignored2) {}
-                        }
-                        if (!ok) {
+                            setPerformanceMode.invoke(codec, LOW_LATENCY);
+                            Log.i(TAG, "exo_android9_mediacodec_low_latency_set on "
+                                    + (cn.contains("Video") ? "video" : "audio"));
+                        } catch (Throwable ignored) {
                             try {
                                 setPerformanceMode.invoke(codec, POWER_SAVING);
-                                Log.i(TAG, "exo_android9_mediacodec_POWER_SAVING last");
-                            } catch (Throwable ignored3) {}
+                            } catch (Throwable ignored2) {}
                         }
                     }
                 } catch (Throwable ignored) {}
             }
         } catch (Throwable t) {
-            Log.d(TAG, "exo_mediacodec_perfmode_reflect_failed: " + t.getMessage());
+            Log.d(TAG, "exo_low_latency_reflect_failed: " + t.getMessage());
         }
     }
 
@@ -1729,9 +1551,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static final int LIVE_TXT_MAX_RETRY = 3;
-    private static final long LIVE_TXT_RETRY_INTERVAL_MS = 3000L;
-    private volatile boolean forceRefreshChannels = false;
+    private static final int M3U_MAX_RETRY = 5;
+    private static final long M3U_RETRY_INTERVAL_MS = 4000L;
 
     private boolean isNetworkReady() {
         try {
@@ -1756,389 +1577,109 @@ public class MainActivity extends Activity {
     }
 
     private void loadM3uList() {
-        forceRefreshChannels = false;
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                doLoadPlaylist(false);
-            }
-        }, "ChannelLoader").start();
+        loadM3uListWithRetry(0);
     }
 
-    private void forceRefreshM3uList() {
-        forceRefreshChannels = true;
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                doLoadPlaylist(true);
-            }
-        }, "ChannelLoaderForce").start();
-    }
-
-    private interface SourceReadyCallback {
-        void onSourceReady(int loaded, int total, String m3uText);
-        void onAllDone(int totalCount, int successCount);
-        void onFailed(String reason);
-    }
-
-    private void doLoadPlaylist(boolean force) {
-        try {
-            String cachedM3u = preferences.getString(PREF_CACHED_M3U, null);
-            long lastRefresh = preferences.getLong(PREF_LAST_REFRESH_DATE, 0);
-            long now = System.currentTimeMillis();
-            long age = now - lastRefresh;
-            boolean cacheFresh = (cachedM3u != null) && (age < CHANNEL_REFRESH_INTERVAL_MS) && !force;
-            boolean firstInstall = cachedM3u == null;
-
-            if (cacheFresh && !force) {
-                Log.i(TAG, "channel_cache_hit age_hours=" + (age / 3600000L));
-                final String finalM3u = cachedM3u;
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        parseM3u8(finalM3u);
-                    }
-                });
-                return;
-            }
-
-            if (!isNetworkReady()) {
-                Log.i(TAG, "channel_network_not_ready");
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (cachedM3u != null) {
-                            parseM3u8(cachedM3u);
-                            showOverlay("网络不可用，使用" + (lastRefresh > 0 ? "已缓存" : "内置") + "频道", false);
-                        } else {
-                            showOverlay("网络不可用且无频道缓存", true);
-                        }
-                    }
-                });
-                return;
-            }
-
-            final boolean useIncremental = firstInstall;
-
-            String[] sourceUrls = downloadLiveTxtSources();
-            if (sourceUrls == null || sourceUrls.length == 0) {
-                Log.w(TAG, "live_txt_empty fallback_single=" + M3U_FALLBACK_URL);
-                sourceUrls = new String[]{M3U_FALLBACK_URL};
-            }
-            final String[] finalUrls = sourceUrls;
-            final long finalNow = now;
-
-            if (useIncremental) {
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        showLoadingPanel(null);
-                    }
-                });
-                startIncrementalDownload(finalUrls, finalNow, cachedM3u);
-            } else {
-                List<String> m3uContents = downloadAllSources(finalUrls);
-                if (m3uContents.isEmpty()) {
-                    m3uContents.add(downloadSingleM3U(M3U_FALLBACK_URL, SOURCE_DOWNLOAD_TIMEOUT_MS));
-                }
-                if (m3uContents.isEmpty() || m3uContents.get(0) == null) {
-                    final String cache = cachedM3u;
-                    handler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (cache != null) {
-                                parseM3u8(cache);
-                                showOverlay("订阅源全部失败，使用缓存频道", false);
-                            } else {
-                                showOverlay("频道列表加载失败", true);
-                            }
-                        }
-                    });
-                    return;
-                }
-                String merged = mergeM3uTexts(m3uContents);
-                final String finalMerged = merged;
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        parseM3u8(finalMerged);
-                    }
-                });
-                preferences.edit()
-                        .putString(PREF_CACHED_M3U, finalMerged)
-                        .putLong(PREF_LAST_REFRESH_DATE, finalNow)
-                        .putBoolean(PREF_FIRST_LAUNCH_DONE, true)
-                        .apply();
-                Log.i(TAG, "channel_refresh_complete bytes=" + finalMerged.length());
-            }
-
-        } catch (final Exception e) {
-            Log.e(TAG, "channel_load_exception", e);
-            final String cache = preferences.getString(PREF_CACHED_M3U, null);
-            handler.post(new Runnable() {
-                @Override
-                public void run() {
-                    if (loadingPanel != null) loadingPanel.setVisibility(View.GONE);
-                    if (cache != null) {
-                        parseM3u8(cache);
-                        showOverlay("频道加载异常，使用缓存", false);
-                    } else {
-                        showOverlay("频道列表加载异常: " + e.getMessage(), true);
-                    }
-                }
-            });
+    private void loadM3uListWithRetry(final int attempt) {
+        if (attempt > 0) {
+            Log.i(TAG, "m3u_retry attempt=" + attempt);
+            showOverlay("频道列表加载失败，第 " + attempt + " 次重试...", false);
         }
-    }
-
-    private void startIncrementalDownload(final String[] urls, final long now, final String fallbackCache) {
-        isIncrementalLoading = true;
-        downloadedM3uBuffer.clear();
-
         new Thread(new Runnable() {
             @Override
             public void run() {
-                String firstUrl = urls[0];
-                String firstM3u = downloadSingleM3U(firstUrl, FIRST_SOURCE_TIMEOUT_MS);
-
-                if (firstM3u != null && firstM3u.length() > 50) {
-                    synchronized (downloadedM3uBuffer) { downloadedM3uBuffer.add(firstM3u); }
-
-                    final String stageOneMerged = mergeM3uTexts(downloadedM3uBuffer);
-                    handler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            parseM3u8(stageOneMerged);
-                            updateLoadingProgress(1, urls.length, true);
-                            hideLoadingPanel();
-                        }
-                    });
-                    Log.i(TAG, "channel_stage1_done first_source_ok=" + (firstM3u.length() / 1024) + "KB");
-                } else {
-                    Log.w(TAG, "channel_stage1_fail first_source_retrieve failed");
-                    synchronized (downloadedM3uBuffer) {
-                        downloadedM3uBuffer.add(downloadSingleM3U(M3U_FALLBACK_URL, SOURCE_DOWNLOAD_TIMEOUT_MS));
-                    }
-                    final String stageOneFallback = mergeM3uTexts(downloadedM3uBuffer);
-                    handler.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            parseM3u8(stageOneFallback);
-                            updateLoadingProgress(1, urls.length, true);
-                        }
-                    });
-                }
-
-                new Thread(new Runnable() {
-                    @Override
-                    public void run() {
-                        for (int i = 1; i < urls.length; i++) {
-                            String txt = downloadSingleM3U(urls[i], SOURCE_DOWNLOAD_TIMEOUT_MS);
-                            boolean sourceOk = (txt != null && txt.length() > 50);
-                            int nowLoaded;
-                            if (sourceOk) {
-                                synchronized (downloadedM3uBuffer) {
-                                    downloadedM3uBuffer.add(txt);
-                                    nowLoaded = downloadedM3uBuffer.size();
-                                }
-                            } else {
-                                synchronized (downloadedM3uBuffer) {
-                                    nowLoaded = downloadedM3uBuffer.size();
-                                }
-                                Log.w(TAG, "channel_stage2_fail source[" + i + "]: " + safeShorten(urls[i]));
-                            }
-
-                            synchronized (downloadedM3uBuffer) {
-                                if (!downloadedM3uBuffer.isEmpty()) {
-                                    String incrementalMerged = mergeM3uTexts(downloadedM3uBuffer);
-                                    final String finalIncMerged = incrementalMerged;
-                                    final int finalLoaded = nowLoaded;
-                                    handler.post(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            parseM3u8(finalIncMerged);
-                                            updateLoadingProgress(finalLoaded, urls.length, true);
-                                        }
-                                    });
-                                }
-                            }
-                        }
-
-                        String finalCache;
-                        synchronized (downloadedM3uBuffer) {
-                            finalCache = downloadedM3uBuffer.isEmpty() ? null : mergeM3uTexts(downloadedM3uBuffer);
-                        }
-                        final String finalCacheF = finalCache;
+                try {
+                    if (!isNetworkReady()) {
+                        Log.i(TAG, "m3u_network_not_ready, wait 3s then retry");
+                        Thread.sleep(3000);
                         handler.post(new Runnable() {
                             @Override
                             public void run() {
-                                if (finalCacheF != null) {
-                                    preferences.edit()
-                                            .putString(PREF_CACHED_M3U, finalCacheF)
-                                            .putLong(PREF_LAST_REFRESH_DATE, now)
-                                            .putBoolean(PREF_FIRST_LAUNCH_DONE, true)
-                                            .apply();
-                                    Log.i(TAG, "channel_incremental_done total=" + urls.length
-                                            + " final_bytes=" + finalCacheF.length());
-                                }
-                                isIncrementalLoading = false;
+                                loadM3uListWithRetry(attempt + 1);
+                            }
+                        });
+                        return;
+                    }
+                    HttpURLConnection conn = (HttpURLConnection) new URL(M3U_URL).openConnection();
+                    conn.setConnectTimeout(10000);
+                    conn.setReadTimeout(15000);
+                    conn.setRequestProperty("User-Agent", "Mozilla/5.0");
+                    int code = conn.getResponseCode();
+                    Log.i(TAG, "m3u_http_code=" + code + " attempt=" + attempt);
+                    if (code != 200) {
+                        throw new IOException("HTTP " + code);
+                    }
+                    InputStream is = conn.getInputStream();
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int r;
+                    while ((r = is.read(buf)) != -1) {
+                        baos.write(buf, 0, r);
+                    }
+                    is.close();
+                    final String content = new String(baos.toByteArray(), Charset.forName("UTF-8"));
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            parseM3u8(content);
+                        }
+                    });
+                } catch (final Exception e) {
+                    Log.e(TAG, "m3u_load_failed attempt=" + attempt, e);
+                    if (attempt < M3U_MAX_RETRY) {
+                        long wait = M3U_RETRY_INTERVAL_MS * (attempt + 1);
+                        final int nextAttempt = attempt + 1;
+                        handler.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                loadM3uListWithRetry(nextAttempt);
+                            }
+                        }, wait);
+                    } else {
+                        handler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                showOverlay("频道列表加载失败: " + e.getMessage() + "\n点击重试按钮", true);
                             }
                         });
                     }
-                }, "ChannelStage2").start();
-            }
-        }, "ChannelStage1").start();
-    }
-
-    private String[] downloadLiveTxtSources() {
-        String lastError = null;
-        for (int attempt = 0; attempt <= LIVE_TXT_MAX_RETRY; attempt++) {
-            if (attempt > 0) {
-                try { Thread.sleep(LIVE_TXT_RETRY_INTERVAL_MS * attempt); } catch (InterruptedException ignored) {}
-                Log.i(TAG, "live_txt_retry attempt=" + attempt);
-            }
-            HttpURLConnection conn = null;
-            try {
-                conn = (HttpURLConnection) new URL(LIVE_TXT_URL).openConnection();
-                conn.setConnectTimeout(LIVE_TXT_DOWNLOAD_TIMEOUT_MS);
-                conn.setReadTimeout(LIVE_TXT_DOWNLOAD_TIMEOUT_MS);
-                conn.setRequestProperty("User-Agent", "Mozilla/5.0");
-                int code = conn.getResponseCode();
-                if (code != 200) { lastError = "HTTP " + code; continue; }
-                InputStream is = conn.getInputStream();
-                String raw = readAll(is);
-                is.close();
-                String[] lines = raw.split("\\r?\\n");
-                List<String> urls = new ArrayList<String>();
-                for (String l : lines) {
-                    String t = l.trim();
-                    if (t.length() == 0 || t.startsWith("#")) continue;
-                    if (t.startsWith("http://") || t.startsWith("https://")) urls.add(t);
                 }
-                Log.i(TAG, "live_txt_downloaded sources=" + urls.size());
-                return urls.toArray(new String[0]);
-            } catch (Exception e) {
-                lastError = e.getMessage();
-                Log.w(TAG, "live_txt_attempt_fail " + attempt + ": " + lastError);
-            } finally {
-                if (conn != null) try { conn.disconnect(); } catch (Throwable ignored) {}
             }
-        }
-        Log.e(TAG, "live_txt_all_retry_failed: " + lastError);
-        return null;
+        }).start();
     }
 
-    private String downloadSingleM3U(String url, int timeoutMs) {
-        HttpURLConnection conn = null;
-        try {
-            conn = (HttpURLConnection) new URL(url).openConnection();
-            conn.setConnectTimeout(timeoutMs);
-            conn.setReadTimeout(timeoutMs);
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0");
-            int code = conn.getResponseCode();
-            if (code != 200) { Log.w(TAG, "source_http_error code=" + code + " url=" + safeShorten(url)); return null; }
-            InputStream is = conn.getInputStream();
-            String text = readAll(is);
-            is.close();
-            return text;
-        } catch (Exception e) {
-            Log.w(TAG, "source_download_fail " + safeShorten(url) + ": " + e.getMessage());
-            return null;
-        } finally {
-            if (conn != null) try { conn.disconnect(); } catch (Throwable ignored) {}
-        }
-    }
-
-    private List<String> downloadAllSources(String[] urls) {
-        List<String> ok = new ArrayList<String>();
-        List<String> failUrls = new ArrayList<String>();
-        java.util.concurrent.atomic.AtomicInteger done = new java.util.concurrent.atomic.AtomicInteger(0);
-        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(urls.length);
-        java.util.concurrent.Semaphore gate = new java.util.concurrent.Semaphore(MAX_SOURCE_PARALLEL);
-
-        for (final String u : urls) {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        gate.acquire();
-                        try {
-                            String txt = downloadSingleM3U(u, SOURCE_DOWNLOAD_TIMEOUT_MS);
-                            if (txt != null && txt.length() > 50) {
-                                synchronized (ok) { ok.add(txt); }
-                            } else {
-                                synchronized (failUrls) { failUrls.add(u); }
-                            }
-                        } finally {
-                            gate.release();
-                        }
-                    } catch (Throwable t) {
-                        synchronized (failUrls) { failUrls.add(u); }
-                    } finally {
-                        latch.countDown();
-                    }
-                }
-            }, "SrcLoader-" + (done.incrementAndGet())).start();
-        }
-
-        try { latch.await(urls.length * 20L, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
-        if (!failUrls.isEmpty()) {
-            Log.w(TAG, "source_fail_list=" + failUrls.size() + ": " + failUrls);
-        }
-        return ok;
-    }
-
-    private String mergeM3uTexts(List<String> sources) {
-        StringBuilder sb = new StringBuilder();
-        boolean first = true;
-        for (String src : sources) {
-            String trimmed = src.trim();
-            if (trimmed.isEmpty()) continue;
-            if (!first) {
-                if (trimmed.startsWith("#EXTM3U")) {
-                    int idx = trimmed.indexOf('\n');
-                    if (idx >= 0) {
-                        sb.append(trimmed, idx + 1, trimmed.length());
-                    } else {
-                        sb.append(trimmed.substring("#EXTM3U".length()));
-                    }
-                } else {
-                    sb.append(trimmed);
-                }
-                if (sb.length() > 0 && sb.charAt(sb.length() - 1) != '\n') sb.append('\n');
-            } else {
-                sb.append(trimmed);
-                if (!trimmed.endsWith("\n")) sb.append('\n');
-                first = false;
-            }
-        }
-        return sb.toString();
-    }
-
-    private String readAll(InputStream is) throws java.io.IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
-        int r;
-        while ((r = is.read(buf)) != -1) baos.write(buf, 0, r);
-        return new String(baos.toByteArray(), Charset.forName("UTF-8"));
-    }
-
-    private static String safeShorten(String s) {
-        if (s == null) return "";
-        return s.length() > 70 ? s.substring(0, 70) + "..." : s;
-    }
+    // 预编译正则：normalizeChannelName 对每条 M3U 记录调用，避免重复 Pattern.compile
+    private static final java.util.regex.Pattern P_BRACKET_PREFIX =
+            java.util.regex.Pattern.compile("^\\[[^\\]]*\\]\\s*");
+    private static final java.util.regex.Pattern P_PAREN_SUFFIX =
+            java.util.regex.Pattern.compile("[\\(（][^\\)）]*[\\)）]");
+    private static final java.util.regex.Pattern P_CN_QUALITY_TRAIL =
+            java.util.regex.Pattern.compile("\\s*[-_\\s]\\s*(高清|超清|蓝光|流畅|原画|极速|标清|原画|低码|高码)\\b");
+    private static final java.util.regex.Pattern P_CN_QUALITY_LEAD =
+            java.util.regex.Pattern.compile("\\b(高清|超清|蓝光|流畅|原画|极速|标清)\\b\\s*[-_]?\\s*");
+    private static final java.util.regex.Pattern P_EN_QUALITY_TRAIL =
+            java.util.regex.Pattern.compile("\\s*[-_]\\s*(HD|FHD|4K|SD|LD|原画)\\b");
+    private static final java.util.regex.Pattern P_EN_QUALITY_LEAD =
+            java.util.regex.Pattern.compile("\\b(HD|FHD|4K|SD|LD)\\b\\s*[-_]?\\s*");
+    private static final java.util.regex.Pattern P_NUMBER_SUFFIX =
+            java.util.regex.Pattern.compile("\\s*[-_]\\s*\\d+[号号频道]?\\s*$");
+    private static final java.util.regex.Pattern P_MULTI_SPACE =
+            java.util.regex.Pattern.compile("\\s+");
+    private static final java.util.regex.Pattern P_CCTV =
+            java.util.regex.Pattern.compile("(?i)^(CCTV)\\s*[-_\\s]*(\\d+).*");
 
     private String normalizeChannelName(String raw) {
         if (raw == null) return "";
         String n = raw.trim();
-        n = n.replaceAll("^\\[[^\\]]*\\]\\s*", "");
-        n = n.replaceAll("[\\(（][^\\)）]*[\\)）]", "");
-        n = n.replaceAll("\\s*[-_\\s]\\s*(高清|超清|蓝光|流畅|原画|极速|标清|原画|低码|高码)\\b", "");
-        n = n.replaceAll("\\b(高清|超清|蓝光|流畅|原画|极速|标清)\\b\\s*[-_]?\\s*", "");
-        n = n.replaceAll("\\s*[-_]\\s*(HD|FHD|4K|SD|LD|原画)\\b", "");
-        n = n.replaceAll("\\b(HD|FHD|4K|SD|LD)\\b\\s*[-_]?\\s*", "");
-        n = n.replaceAll("\\s*[-_]\\s*\\d+[号号频道]?\\s*$", "");
-        n = n.replaceAll("\\s+", " ").trim();
-        java.util.regex.Matcher cctv = java.util.regex.Pattern.compile("(?i)^(CCTV)\\s*[-_\\s]*(\\d+).*").matcher(n);
+        n = P_BRACKET_PREFIX.matcher(n).replaceAll("");
+        n = P_PAREN_SUFFIX.matcher(n).replaceAll("");
+        n = P_CN_QUALITY_TRAIL.matcher(n).replaceAll("");
+        n = P_CN_QUALITY_LEAD.matcher(n).replaceAll("");
+        n = P_EN_QUALITY_TRAIL.matcher(n).replaceAll("");
+        n = P_EN_QUALITY_LEAD.matcher(n).replaceAll("");
+        n = P_NUMBER_SUFFIX.matcher(n).replaceAll("");
+        n = P_MULTI_SPACE.matcher(n).replaceAll(" ").trim();
+        java.util.regex.Matcher cctv = P_CCTV.matcher(n);
         if (cctv.matches()) {
             n = cctv.group(1).toUpperCase() + "-" + cctv.group(2);
         }
@@ -2311,20 +1852,62 @@ public class MainActivity extends Activity {
             {"香港", "香港"},
     };
 
-    private String findProvinceByChannelName(String channelName) {
-        if (channelName == null) return null;
-        for (String[] pair : CITY_PROVINCE) {
-            if (channelName.contains(pair[0])) return pair[1];
+    // 城市→省份查找索引：按城市名首字符分桶，避免每次全表线性扫描。
+    // 语义与原线性扫描一致：contains 匹配，取数组中最靠前的命中项。
+    private static final Map<Character, List<CityEntry>> CITY_INDEX = new HashMap<>();
+
+    private static final class CityEntry {
+        final int index;
+        final String city;
+        final String province;
+
+        CityEntry(int index, String city, String province) {
+            this.index = index;
+            this.city = city;
+            this.province = province;
         }
-        return null;
+    }
+
+    static {
+        for (int i = 0; i < CITY_PROVINCE.length; i++) {
+            String city = CITY_PROVINCE[i][0];
+            if (city == null || city.isEmpty()) continue;
+            Character key = city.charAt(0);
+            List<CityEntry> bucket = CITY_INDEX.get(key);
+            if (bucket == null) {
+                bucket = new ArrayList<CityEntry>();
+                CITY_INDEX.put(key, bucket);
+            }
+            bucket.add(new CityEntry(i, city, CITY_PROVINCE[i][1]));
+        }
+    }
+
+    /**
+     * 在 CITY_PROVINCE 中查找 text 包含的城市对应的省份。
+     * 保持与原实现相同的优先级：数组顺序中最靠前的匹配项胜出。
+     */
+    private String lookupProvince(String text) {
+        if (text == null || text.isEmpty()) return null;
+        CityEntry best = null;
+        // 遍历 text 中出现的每个字符，只检查以该字符开头的候选桶
+        for (int i = 0; i < text.length(); i++) {
+            List<CityEntry> bucket = CITY_INDEX.get(text.charAt(i));
+            if (bucket == null) continue;
+            for (int j = 0; j < bucket.size(); j++) {
+                CityEntry e = bucket.get(j);
+                if (best != null && e.index >= best.index) continue;
+                if (text.contains(e.city)) best = e;
+            }
+        }
+        return best != null ? best.province : null;
+    }
+
+    private String findProvinceByChannelName(String channelName) {
+        return lookupProvince(channelName);
     }
 
     private String findProvinceByGroup(String groupName) {
-        if (groupName == null) return null;
-        for (String[] pair : CITY_PROVINCE) {
-            if (groupName.contains(pair[0])) return pair[1];
-        }
-        return null;
+        return lookupProvince(groupName);
     }
 
     private static final String[] PROVINCE_KEYWORDS = {
@@ -2387,37 +1970,6 @@ public class MainActivity extends Activity {
 
             return a.compareTo(b);
         });
-    }
-
-    private static int compareChannelNames(String a, String b) {
-        if (a == null) a = "";
-        if (b == null) b = "";
-        Integer na = extractCctvNumber(a);
-        Integer nb = extractCctvNumber(b);
-        if (na != null && nb != null) {
-            return Integer.compare(na, nb);
-        }
-        if (na != null) return -1;
-        if (nb != null) return 1;
-        return a.compareTo(b);
-    }
-
-    private static Integer extractCctvNumber(String name) {
-        if (name == null) return null;
-        String lower = name.toLowerCase().trim();
-        if (!lower.startsWith("cctv")) return null;
-        int dash = lower.indexOf('-');
-        if (dash < 0) return null;
-        String rest = lower.substring(dash + 1);
-        StringBuilder numBuf = new StringBuilder();
-        for (int i = 0; i < rest.length(); i++) {
-            char c = rest.charAt(i);
-            if (c >= '0' && c <= '9') numBuf.append(c);
-            else break;
-        }
-        if (numBuf.length() == 0) return null;
-        try { return Integer.parseInt(numBuf.toString()); }
-        catch (NumberFormatException e) { return null; }
     }
 
     private void parseM3u8(String content) {
@@ -2549,23 +2101,6 @@ public class MainActivity extends Activity {
             groupChannelMap.get(g).add(ch);
         }
         sortMenuGroups(menuGroups);
-        for (String g : menuGroups) {
-            List<Channel> list = groupChannelMap.get(g);
-            if (list != null && list.size() > 1) {
-                java.util.Collections.sort(list, new java.util.Comparator<Channel>() {
-                    @Override
-                    public int compare(Channel a, Channel b) {
-                        return compareChannelNames(a.name, b.name);
-                    }
-                });
-            }
-        }
-        channels.clear();
-        for (String g : menuGroups) {
-            List<Channel> list = groupChannelMap.get(g);
-            if (list != null) channels.addAll(list);
-        }
-        for (int i = 0; i < channels.size(); i++) channels.get(i).absIndex = i;
         Log.i(TAG, "m3u_groups count=" + menuGroups.size() + " order=" + menuGroups);
 
         String savedPid = preferences.getString(PREF_CHANNEL_PID, "");
@@ -2599,7 +2134,7 @@ public class MainActivity extends Activity {
         mBlackscreenDetectInProgress = false;
         if (channels.isEmpty() || exoPlayer == null) return;
         Channel ch = channels.get(currentIndex);
-        preferences.edit().putString(PREF_CHANNEL_PID, String.valueOf(currentIndex)).apply();
+        persistCurrentChannelIndex();
         showPlaybackOverlay();
         updateStatus();
 
@@ -2625,10 +2160,10 @@ public class MainActivity extends Activity {
         String userAgent = "Mozilla/5.0 (Linux; Android " + Build.VERSION.SDK_INT + ") AppleWebKit/537.36 Chrome/120.0 Mobile";
         if (sSharedOkClient == null) {
             java.util.concurrent.TimeUnit unit = java.util.concurrent.TimeUnit.MINUTES;
-            okhttp3.ConnectionPool pool = new okhttp3.ConnectionPool(5, 5, unit);
+            okhttp3.ConnectionPool pool = new okhttp3.ConnectionPool(4, 5, unit);
             okhttp3.Dispatcher dispatcher = new okhttp3.Dispatcher();
-            dispatcher.setMaxRequests(5);
-            dispatcher.setMaxRequestsPerHost(3);
+            dispatcher.setMaxRequests(4);
+            dispatcher.setMaxRequestsPerHost(2);
             javax.net.ssl.X509TrustManager trustAll = new javax.net.ssl.X509TrustManager() {
                 @Override public void checkClientTrusted(java.security.cert.X509Certificate[] chain, String authType) {}
                 @Override public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String authType) {}
@@ -2681,125 +2216,202 @@ public class MainActivity extends Activity {
             source = sSharedHlsFactory.createMediaSource(mediaItem);
             Log.i(TAG, "exo_source=hls url=" + url);
         }
-        try { exoPlayer.stop(); } catch (Throwable ignored) {}
+        // setMediaSource(reset=true) 已完成换源所需的重置，额外 stop() 只会增加解码器抖动。
         exoPlayer.setMediaSource(source, true);
         exoPlayer.prepare();
         exoPlayer.setPlayWhenReady(true);
     }
 
     private void detectBadChannels() {
-        boolean isSysLowMem = false;
-        try {
-            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
-            if (am != null) {
-                android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
-                am.getMemoryInfo(mi);
-                isSysLowMem = mi.lowMemory || (mi.availMem > 0 && mi.availMem < 150 * 1024 * 1024);
+        // 低内存设备同样需要过滤坏源；后台始终使用单线程、小读取和短超时控制开销。
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                startChannelDetect();
             }
-        } catch (Throwable ignored) {}
-        if (isSysLowMem) {
-            Log.i(TAG, "channel_detect_skip_system_low_mem");
-            return;
-        }
-        Log.i(TAG, "channel_detect start async");
+        }, CHANNEL_DETECT_DELAY_MS);
+    }
 
-        final List<StreamLine> allLines = new ArrayList<>();
-        int channelLimit = Math.min(50, channels.size());
-        for (int ci = 0; ci < channelLimit; ci++) {
-            Channel ch = channels.get(ci);
-            for (StreamLine sl : ch.lines) {
-                allLines.add(sl);
-            }
-        }
-        if (allLines.isEmpty()) return;
+    private void startChannelDetect() {
+        if (channelDetectRunning || channels.isEmpty() || activityDestroyed) return;
+        channelDetectRunning = true;
+        final List<Channel> snapshot = new ArrayList<>(channels);
+        Log.i(TAG, "channel_detect start async total=" + snapshot.size());
 
         new Thread(new Runnable() {
             @Override
             public void run() {
-                java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(4);
-                java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(allLines.size());
-
-                for (final StreamLine sl : allLines) {
-                    pool.submit(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                long start = System.currentTimeMillis();
-                                HttpURLConnection conn = (HttpURLConnection) new URL(sl.url).openConnection();
-                                conn.setConnectTimeout(5000);
-                                conn.setReadTimeout(5000);
-                                conn.setRequestMethod("HEAD");
-                                conn.setInstanceFollowRedirects(true);
-                                conn.setRequestProperty("User-Agent", "Mozilla/5.0");
-                                int code = conn.getResponseCode();
-                                conn.disconnect();
-                                if (code == 405) {
-                                    HttpURLConnection conn2 = (HttpURLConnection) new URL(sl.url).openConnection();
-                                    conn2.setConnectTimeout(5000);
-                                    conn2.setReadTimeout(5000);
-                                    conn2.setRequestMethod("GET");
-                                    conn2.setInstanceFollowRedirects(true);
-                                    conn2.setRequestProperty("User-Agent", "Mozilla/5.0");
-                                    conn2.setRequestProperty("Range", "bytes=0-0");
-                                    code = conn2.getResponseCode();
-                                    conn2.disconnect();
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                int completed = 0;
+                int badChannels = 0;
+                try {
+                    // 单线程低速扫描全部频道。找到一个正常线路即停止该频道的后续探测；
+                    // 只有所有线路都明确失败的频道才会从可见列表移除，未探测项始终保留。
+                    for (Channel ch : snapshot) {
+                        if (activityDestroyed) break;
+                        boolean hasGood = false;
+                        for (StreamLine sl : ch.lines) {
+                            if (sl.checked) {
+                                if (sl.good) {
+                                    hasGood = true;
+                                    break;
                                 }
-                                long latency = System.currentTimeMillis() - start;
-                                if (code >= 400) {
-                                    sl.good = false;
-                                    sl.latencyMs = 99999;
-                                    Log.w(TAG, "line_bad_http code=" + code + " url=" + sl.url);
-                                } else {
-                                    sl.good = true;
-                                    sl.latencyMs = latency;
-                                    Log.d(TAG, "line_ok lat=" + latency + "ms url=" + sl.url.substring(0, Math.min(60, sl.url.length())));
-                                }
-                            } catch (Exception e) {
-                                sl.good = false;
-                                sl.latencyMs = 99999;
-                                Log.w(TAG, "line_bad_net err=" + e.getClass().getSimpleName() + " url=" + sl.url.substring(0, Math.min(60, sl.url.length())));
-                            } finally {
-                                sl.checked = true;
-                                latch.countDown();
+                                continue;
                             }
+                            ProbeResult r = probeLine(sl.url, CHANNEL_DETECT_TIMEOUT_MS);
+                            sl.good = r.good;
+                            sl.latencyMs = r.latencyMs;
+                            sl.checked = true;
+                            if (r.good) {
+                                hasGood = true;
+                                Log.d(TAG, "line_ok lat=" + r.latencyMs + "ms url="
+                                        + sl.url.substring(0, Math.min(60, sl.url.length())));
+                                break;
+                            }
+                            Log.w(TAG, "line_bad reason=" + r.failReason + " url="
+                                    + sl.url.substring(0, Math.min(60, sl.url.length())));
                         }
-                    });
-                }
-                try { latch.await(90, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
-                pool.shutdown();
-
-                final int[] badLineCount = {0};
-                int[] emptyLineCount = {0};
-                for (Channel ch : channels) {
-                    if (ch.lines.isEmpty()) {
-                        emptyLineCount[0]++;
-                        Log.w(TAG, "channel_zero_lines name=" + ch.name.substring(0, Math.min(20, ch.name.length())));
-                        continue;
-                    }
-                    boolean hasGood = false;
-                    for (StreamLine sl : ch.lines) {
-                        if (sl.good) { hasGood = true; break; }
-                    }
-                    if (!hasGood) {
-                        badLineCount[0]++;
-                    }
-                }
-                Log.i(TAG, "channel_detect done bad=" + badLineCount[0] + " empty=" + emptyLineCount[0]
-                        + " total=" + channels.size());
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        int cnt = channelItemAdapter.getItemCount();
-                        safeNotifyChannelAdapter();
-                        if (cnt > 0 && Build.VERSION.SDK_INT >= 20) {
-                            if (cnt > 0 && Build.VERSION.SDK_INT >= 20) { channelItemAdapter.notifyItemRangeChanged(0, cnt); }
+                        if (!ch.lines.isEmpty() && !hasGood) badChannels++;
+                        completed++;
+                        if (completed % 20 == 0) {
+                            Log.i(TAG, "channel_detect_progress done=" + completed + "/" + snapshot.size()
+                                    + " bad=" + badChannels);
+                            refreshChannelsAfterDetect();
                         }
-                        groupAdapter.notifyDataSetChanged();
-                        updateStatus();
                     }
-                });
+                } finally {
+                    channelDetectRunning = false;
+                    Log.i(TAG, "channel_detect done scanned=" + completed + "/" + snapshot.size()
+                            + " bad=" + badChannels);
+                    refreshChannelsAfterDetect();
+                }
             }
         }, "ChannelDetectAsync").start();
+    }
+
+    private void refreshChannelsAfterDetect() {
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (activityDestroyed) return;
+                rebuildVisibleLists();
+                updateMenuHeader();
+                updateStatus();
+            }
+        });
+    }
+
+    /**
+     * 探测单条线路是否真正可播放。
+     *
+     * 不能只看 HTTP 状态码：实测服务端对任何路径都返回 200，包括返回业务提示
+     * JSON（如"请更新至最新版本"）的非媒体地址，会导致"延时几十毫秒却显示维护中"。
+     * 因此必须读取响应首字节，确认是 HLS 播放列表或常见媒体容器。
+     *
+     * @return 探测结果；good 表示内容确实是可播放的媒体
+     */
+    private ProbeResult probeLine(String url, int timeoutMs) {
+        HttpURLConnection conn = null;
+        try {
+            long start = System.currentTimeMillis();
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(timeoutMs);
+            conn.setReadTimeout(timeoutMs);
+            // 用 GET + Range 取首字节：HEAD 无法拿到响应体，无法校验内容
+            conn.setRequestMethod("GET");
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0");
+            conn.setRequestProperty("Range", "bytes=0-1023");
+            int code = conn.getResponseCode();
+            if (code >= 400) {
+                return new ProbeResult(false, 99999, "http " + code);
+            }
+            byte[] head = readHead(conn.getInputStream(), 512);
+            long latency = System.currentTimeMillis() - start;
+            if (!looksLikeMedia(head)) {
+                // 200 但内容不是媒体：服务端返回了业务提示或错误页
+                return new ProbeResult(false, 99999, "not_media");
+            }
+            return new ProbeResult(true, latency, null);
+        } catch (Exception e) {
+            return new ProbeResult(false, 99999, e.getClass().getSimpleName());
+        } finally {
+            if (conn != null) {
+                try { conn.disconnect(); } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    private static byte[] readHead(java.io.InputStream is, int max) {
+        if (is == null) return new byte[0];
+        try {
+            byte[] buf = new byte[max];
+            int total = 0;
+            while (total < max) {
+                int n = is.read(buf, total, max - total);
+                if (n < 0) break;
+                total += n;
+                // 拿到足够字节即可停止，不必读完整个响应
+                if (total >= 64) break;
+            }
+            byte[] out = new byte[total];
+            System.arraycopy(buf, 0, out, 0, total);
+            return out;
+        } catch (Throwable t) {
+            return new byte[0];
+        } finally {
+            try { is.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    /**
+     * 判断响应首字节是否为可播放媒体。
+     * 覆盖 HLS 播放列表、常见媒体容器魔数，以及 FLV/RTMP 等二进制流。
+     */
+    private static boolean looksLikeMedia(byte[] head) {
+        if (head == null || head.length < 4) return false;
+        // 跳过 UTF-8 BOM
+        int off = 0;
+        if (head.length >= 3 && (head[0] & 0xFF) == 0xEF && (head[1] & 0xFF) == 0xBB && (head[2] & 0xFF) == 0xBF) {
+            off = 3;
+        }
+        String text = new String(head, off, head.length - off, Charset.forName("UTF-8"));
+        String trimmed = text.trim();
+        // HLS 播放列表
+        if (trimmed.startsWith("#EXTM3U")) return true;
+        // 明确的服务端业务提示 / 错误页：直接判死
+        if (trimmed.startsWith("{") || trimmed.startsWith("<") || trimmed.startsWith("地址格式错误")) return false;
+        // FLV
+        if (head.length >= 3 && head[0] == 'F' && head[1] == 'L' && head[2] == 'V') return true;
+        // MPEG-TS 同步字节 0x47
+        if ((head[0] & 0xFF) == 0x47) return true;
+        // MP4 / MOV: 'ftyp' at offset 4
+        if (head.length >= 8 && head[4] == 'f' && head[5] == 't' && head[6] == 'y' && head[7] == 'p') return true;
+        // 文本开头是纯中文/数字提示（服务端拦截文案），判死
+        if (trimmed.length() > 0 && isMostlyNonAscii(trimmed)) return false;
+        // 其余无法识别内容的，保守判死，避免误标为可用
+        return false;
+    }
+
+    private static boolean isMostlyNonAscii(String s) {
+        int nonAscii = 0;
+        int len = Math.min(s.length(), 64);
+        for (int i = 0; i < len; i++) {
+            if (s.charAt(i) > 127) nonAscii++;
+        }
+        return nonAscii > len / 2;
+    }
+
+    private static final class ProbeResult {
+        final boolean good;
+        final long latencyMs;
+        final String failReason;
+
+        ProbeResult(boolean good, long latencyMs, String failReason) {
+            this.good = good;
+            this.latencyMs = latencyMs;
+            this.failReason = failReason;
+        }
     }
 
     private void detectSingleChannelLines(final Channel ch, final boolean refreshOverlay) {
@@ -2815,40 +2427,13 @@ public class MainActivity extends Activity {
             public void run() {
                 for (final StreamLine sl : ch.lines) {
                     if (sl.checked) continue;
-                    try {
-                        long start = System.currentTimeMillis();
-                        HttpURLConnection conn = (HttpURLConnection) new URL(sl.url).openConnection();
-                        conn.setConnectTimeout(3000);
-                        conn.setReadTimeout(3000);
-                        conn.setRequestMethod("HEAD");
-                        conn.setInstanceFollowRedirects(true);
-                        conn.setRequestProperty("User-Agent", "Mozilla/5.0");
-                        int code = conn.getResponseCode();
-                        conn.disconnect();
-                        if (code == 405) {
-                            HttpURLConnection conn2 = (HttpURLConnection) new URL(sl.url).openConnection();
-                            conn2.setConnectTimeout(3000);
-                            conn2.setReadTimeout(3000);
-                            conn2.setRequestMethod("GET");
-                            conn2.setInstanceFollowRedirects(true);
-                            conn2.setRequestProperty("User-Agent", "Mozilla/5.0");
-                            conn2.setRequestProperty("Range", "bytes=0-0");
-                            code = conn2.getResponseCode();
-                            conn2.disconnect();
-                        }
-                        long latency = System.currentTimeMillis() - start;
-                        if (code >= 400) {
-                            sl.good = false;
-                            sl.latencyMs = 99999;
-                        } else {
-                            sl.good = true;
-                            sl.latencyMs = latency;
-                        }
-                    } catch (Exception e) {
-                        sl.good = false;
-                        sl.latencyMs = 99999;
-                    } finally {
-                        sl.checked = true;
+                    ProbeResult r = probeLine(sl.url, 3000);
+                    sl.good = r.good;
+                    sl.latencyMs = r.latencyMs;
+                    sl.checked = true;
+                    if (!r.good) {
+                        Log.w(TAG, "line_bad reason=" + r.failReason + " url="
+                                + sl.url.substring(0, Math.min(60, sl.url.length())));
                     }
                 }
                 handler.post(new Runnable() {
@@ -2932,32 +2517,40 @@ public class MainActivity extends Activity {
         if (channelListInnerLayout == null) return;
         // 仅在菜单可见时才重建视图（避免后台重建大量View浪费内存）
         if (menuPanel.getVisibility() != View.VISIBLE) return;
-        // 记录列表可见区域顶部位置
-        int firstVisiblePos = 0;
-        View firstChild = channelListInnerLayout.getChildCount() > 0 ? channelListInnerLayout.getChildAt(0) : null;
-        if (firstChild != null) {
-            firstVisiblePos = 0;
-            if (firstVisiblePos < 0) firstVisiblePos = 0;
-        }
-        // 移除所有子视图
-        channelListInnerLayout.removeAllViews();
+
         List<Channel> items = channelItemAdapter.getItems();
-        if (items == null || items.isEmpty()) return;
-        for (int i = 0; i < items.size(); i++) {
+        int targetCount = (items == null) ? 0 : items.size();
+        int existing = channelListInnerLayout.getChildCount();
+
+        // 复用已有行 View：数量匹配时只重新绑定数据，不销毁重建。
+        // 换台/探测刷新会频繁调用本方法，全量重建会产生数百个短命 View 并触发 GC。
+        for (int i = 0; i < targetCount; i++) {
             Channel ch = items.get(i);
-            LinearLayout container = channelItemAdapter.createItemView(ch, i);
-            channelListInnerLayout.addView(container);
+            if (i < existing) {
+                View child = channelListInnerLayout.getChildAt(i);
+                if (child instanceof LinearLayout) {
+                    channelItemAdapter.bindItemView((LinearLayout) child, ch, i);
+                    continue;
+                }
+                channelListInnerLayout.removeViewAt(i);
+                existing--;
+            }
+            channelListInnerLayout.addView(channelItemAdapter.createItemView(ch, i));
         }
-        // 尝试保持滚动位置
-        final int scrollTarget = firstVisiblePos;
+        // 多余的行移除
+        while (channelListInnerLayout.getChildCount() > targetCount) {
+            channelListInnerLayout.removeViewAt(channelListInnerLayout.getChildCount() - 1);
+        }
+
+        // 保持滚动位置并聚焦当前项
+        final int focusPos = Math.min(selectedChannelInGroup, Math.max(0, targetCount - 1));
         channelListContainer.post(new Runnable() {
             @Override
             public void run() {
                 int childCount = channelListInnerLayout.getChildCount();
-                if (childCount > scrollTarget) {
-                    View target = channelListInnerLayout.getChildAt(Math.min(scrollTarget, childCount - 1));
+                if (childCount > 0 && focusPos < childCount) {
+                    View target = channelListInnerLayout.getChildAt(focusPos);
                     if (target != null) {
-                        target.requestFocus();
                         int top = target.getTop();
                         channelListContainer.scrollTo(0, Math.max(0, top - dp(4)));
                     }
@@ -2970,12 +2563,15 @@ public class MainActivity extends Activity {
     private synchronized void rebuildVisibleLists() {
         List<Channel> visible = new ArrayList<>();
         int hiddenCount = 0;
+        Channel playingChannel = (currentIndex >= 0 && currentIndex < channels.size())
+                ? channels.get(currentIndex) : null;
         for (Channel ch : channels) {
             boolean allBad = !ch.lines.isEmpty();
             for (StreamLine sl : ch.lines) {
                 if (!sl.checked || sl.good) { allBad = false; break; }
             }
-            if (allBad) {
+            // 当前频道由真实播放结果兜底，后台瞬时网络失败不能让它在播放中突然消失。
+            if (allBad && ch != playingChannel) {
                 hiddenCount++;
             } else {
                 visible.add(ch);
@@ -3004,17 +2600,6 @@ public class MainActivity extends Activity {
             groupChannelMap.get(g).add(ch);
         }
         sortMenuGroups(menuGroups);
-        for (String g : menuGroups) {
-            List<Channel> list = groupChannelMap.get(g);
-            if (list != null && list.size() > 1) {
-                java.util.Collections.sort(list, new java.util.Comparator<Channel>() {
-                    @Override
-                    public int compare(Channel a, Channel b) {
-                        return compareChannelNames(a.name, b.name);
-                    }
-                });
-            }
-        }
         int wasCurrentIndex = 0;
         for (int i = 0; i < channels.size(); i++) {
             if (channels.get(i).name.equals(curName)) { wasCurrentIndex = i; break; }
@@ -3260,7 +2845,7 @@ public class MainActivity extends Activity {
         groupAdapter.notifyDataSetChanged();
         safeNotifyChannelAdapter();
         requestCurrentStream("channel");
-        detectSingleChannelLines(ch, true);
+        // 不在换台时重复拉取同一媒体地址，后台统一探测会稍后覆盖该频道。
     }
 
     private boolean isChannelPlayable(Channel nc) {
@@ -3286,7 +2871,6 @@ public class MainActivity extends Activity {
         showOverlay(buildColoredLatencySpan(prefix, line), true);
         Log.i(TAG, "switch_line channel=" + ch.name + " line=" + (ch.currentLineIndex + 1) + "/" + ch.lines.size());
         playCurrentWithExo();
-        detectSingleChannelLines(ch, false);
     }
 
     private boolean switchToNextLine(boolean fromError) {
@@ -3483,7 +3067,19 @@ public class MainActivity extends Activity {
         showGroupsMenu();
     }
 
+    /** 左键入口：直接显示节目频道列表，焦点落在频道侧。 */
+    private void showChannelsMenu() {
+        if (channels.isEmpty()) {
+            showOverlay("频道列表加载中...", true);
+            return;
+        }
+        if (centerModule != null && centerModule.isVisible()) centerModule.hide();
+        menuOpenedByLeftKey = true;
+        showGroupChannelsMenu();
+    }
+
     private void showGroupsMenu() {
+        menuOpenedByLeftKey = false;
         Log.d(TAG, "showGroupsMenu grpSize=" + menuGroups.size() + " selGrp=" + selectedGroupIndex);
         if (menuGroups.size() > 0 && selectedGroupIndex >= menuGroups.size()) {
             selectedGroupIndex = 0;
@@ -3527,7 +3123,6 @@ public class MainActivity extends Activity {
 
         final String[] items = new String[]{
                 "解码器模式  " + playbackModeLabel(),
-                "刷新频道源",
                 "开机自启    " + (autoStartOnBoot ? "开" : "关"),
                 "关闭"
         };
@@ -3569,14 +3164,10 @@ public class MainActivity extends Activity {
                     items[0] = "解码器模式  " + playbackModeLabel();
                     adapter.notifyDataSetChanged();
                 } else if (position == 1) {
-                    dialog.dismiss();
-                    showOverlay("正在从订阅源刷新频道...", true);
-                    forceRefreshM3uList();
-                } else if (position == 2) {
                     toggleAutoStart();
-                    items[2] = "开机自启    " + (autoStartOnBoot ? "开" : "关");
+                    items[1] = "开机自启    " + (autoStartOnBoot ? "开" : "关");
                     adapter.notifyDataSetChanged();
-                } else if (position == 3) {
+                } else if (position == 2) {
                     dialog.dismiss();
                 }
             }
@@ -3589,6 +3180,7 @@ public class MainActivity extends Activity {
         Log.d(TAG, "hideMenu");
         handler.removeCallbacks(menuAutoHideRunnable);
         menuPanel.setVisibility(View.GONE);
+        menuOpenedByLeftKey = false;
         hideSystemUi();
     }
 
@@ -3676,50 +3268,10 @@ public class MainActivity extends Activity {
     private void toggleAutoStart() {
         autoStartOnBoot = !autoStartOnBoot;
         preferences.edit().putBoolean(PREF_AUTO_START, autoStartOnBoot).apply();
-        applyBootAutoStartState();
-    }
-
-    private void applyBootAutoStartState() {
         if (autoStartOnBoot) {
             scheduleBootAlarm();
-            ensureBootReceiverEnabled();
-            Log.i(TAG, "boot_auto_start_ENABLED");
         } else {
             cancelBootAlarm();
-            disableBootReceiver();
-            Log.i(TAG, "boot_auto_start_DISABLED_alarm_canceled");
-        }
-    }
-
-    private void cancelBootAlarm() {
-        try {
-            Intent intent = new Intent(this, MainActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            PendingIntent pi = PendingIntent.getActivity(this, 10001, intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
-            if (am != null) {
-                am.cancel(pi);
-                Log.i(TAG, "cancelBootAlarm: alarm canceled");
-            }
-        } catch (Throwable t) {
-            Log.e(TAG, "cancelBootAlarm failed", t);
-        }
-    }
-
-    private void disableBootReceiver() {
-        try {
-            ComponentName cn = new ComponentName(this, BootReceiver.class);
-            PackageManager pm = getPackageManager();
-            int state = pm.getComponentEnabledSetting(cn);
-            if (state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
-                pm.setComponentEnabledSetting(cn,
-                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                        PackageManager.DONT_KILL_APP);
-                Log.i(TAG, "disableBootReceiver: BootReceiver DISABLED (was=" + state + ")");
-            }
-        } catch (Throwable t) {
-            Log.e(TAG, "disableBootReceiver failed", t);
         }
     }
 
@@ -3881,10 +3433,17 @@ public class MainActivity extends Activity {
                 return true;
             }
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (menuOpenedByLeftKey) {
+                    // 左键打开的列表：再次按左键取消显示
+                    hideMenu();
+                    return true;
+                }
+                // OK 键打开的菜单：保留原有分组导航（频道侧 → 分组侧）
                 if (!focusOnGroupSide) {
                     focusOnGroupSide = true;
                     groupRecyclerView.requestFocus();
                     refreshMenuAdapters();
+                    resetMenuAutoHide();
                 }
                 return true;
             }
@@ -3920,7 +3479,8 @@ public class MainActivity extends Activity {
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) { changeChannel(-1); return true; }
         if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) { changeChannel(1); return true; }
-        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) { if (centerModule != null) centerModule.toggle(); return true; }
+        // 左键：显示节目频道列表（不再呼出个人中心）；列表已显示时由上面的 menuVisible 分支处理关闭
+        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) { showChannelsMenu(); return true; }
         if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) { switchLine(1); return true; }
         if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_MENU) {
             toggleMenu(); return true;
@@ -4639,7 +4199,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        cancelBootAlarm();
+        activityDestroyed = true;
         if (centerModule != null) {
             centerModule.destroy();
             centerModule = null;
@@ -4824,6 +4384,26 @@ public class MainActivity extends Activity {
             items = new ArrayList<>(newList != null ? newList : new ArrayList<Channel>());
         }
 
+        /** 缓存行内子 View 引用，供复用时重新绑定内容，避免重复创建 View。 */
+        private final class RowHolder {
+            final LinearLayout container;
+            final TextView numView;
+            final TextView nameView;
+            final TextView latencyView;
+            final GradientDrawable bg;
+
+            RowHolder(LinearLayout container, TextView numView, TextView nameView,
+                    TextView latencyView, GradientDrawable bg) {
+                this.container = container;
+                this.numView = numView;
+                this.nameView = nameView;
+                this.latencyView = latencyView;
+                this.bg = bg;
+            }
+        }
+
+        private static final int TAG_ROW_HOLDER = 0x7F0A0001;
+
         LinearLayout createItemView(final Channel ch, final int position) {
             LinearLayout container = new LinearLayout(MainActivity.this);
             container.setOrientation(LinearLayout.HORIZONTAL);
@@ -4842,69 +4422,87 @@ public class MainActivity extends Activity {
 
             TextView numView = new TextView(MainActivity.this);
             numView.setTextSize(13);
-            numView.setTextColor(0xFFBBBBBB);
             int numW = dp(44);
             LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(numW, ViewGroup.LayoutParams.WRAP_CONTENT);
             numView.setLayoutParams(nlp);
             numView.setGravity(Gravity.CENTER);
             numView.setSingleLine(true);
-            numView.setText(String.format("%03d", position + 1));
 
             TextView nameView = new TextView(MainActivity.this);
             nameView.setTextSize(19);
-            nameView.setTextColor(Color.WHITE);
             nameView.setSingleLine(true);
             LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
             nameView.setLayoutParams(mlp);
-            nameView.setText(ch.name);
 
             TextView latencyView = new TextView(MainActivity.this);
             latencyView.setTextSize(12);
-            latencyView.setTextColor(Color.GRAY);
             latencyView.setGravity(Gravity.CENTER);
             latencyView.setSingleLine(true);
             int latW = dp(70);
             LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(latW, ViewGroup.LayoutParams.WRAP_CONTENT);
             latencyView.setLayoutParams(llp);
 
+            container.addView(numView);
+            container.addView(nameView);
+            container.addView(latencyView);
+            container.setTag(TAG_ROW_HOLDER, new RowHolder(container, numView, nameView, latencyView, bg));
+
+            bindItemView(container, ch, position);
+            return container;
+        }
+
+        /**
+         * 把频道数据绑定到已有的行 View 上。每次调用都会重置所有可变样式，
+         * 因此同一 View 可在任意频道之间复用而不会残留上一次的状态。
+         */
+        void bindItemView(LinearLayout container, final Channel ch, final int position) {
+            Object tag = container.getTag(TAG_ROW_HOLDER);
+            if (!(tag instanceof RowHolder)) return;
+            RowHolder h = (RowHolder) tag;
+
+            // 先重置为默认样式，再按状态覆盖，避免复用时颜色串位
+            h.numView.setTextColor(0xFFBBBBBB);
+            h.nameView.setTextColor(Color.WHITE);
+            h.latencyView.setTextColor(Color.GRAY);
+            h.bg.setColor(0x00000000);
+
+            h.numView.setText(String.format("%03d", position + 1));
+            h.nameView.setText(ch.name);
+
             StreamLine best = findBestLine(ch);
             if (best != null) {
                 if (!best.checked) {
-                    latencyView.setText("...");
-                    latencyView.setTextColor(0xFF888888);
+                    h.latencyView.setText("...");
+                    h.latencyView.setTextColor(0xFF888888);
                 } else if (!best.good) {
-                    latencyView.setText("维护中");
-                    latencyView.setTextColor(Color.parseColor("#B71C1C"));
+                    h.latencyView.setText("维护中");
+                    h.latencyView.setTextColor(Color.parseColor("#B71C1C"));
                 } else {
-                    latencyView.setText(best.latencyMs + "ms");
-                    latencyView.setTextColor(latencyColor(best.latencyMs, true));
+                    h.latencyView.setText(best.latencyMs + "ms");
+                    h.latencyView.setTextColor(latencyColor(best.latencyMs, true));
                 }
             } else {
-                latencyView.setText("—");
-                latencyView.setTextColor(0xFF555555);
+                h.latencyView.setText("—");
+                h.latencyView.setTextColor(0xFF555555);
             }
 
             int absIdx = ch.absIndex;
             if (position == selectedChannelInGroup && !focusOnGroupSide) {
-                bg.setColor(0xFF1D6FFF);
-                numView.setTextColor(0xFFFFFFFF);
-                latencyView.setTextColor(Color.WHITE);
+                h.bg.setColor(0xFF1D6FFF);
+                h.numView.setTextColor(0xFFFFFFFF);
+                h.latencyView.setTextColor(Color.WHITE);
             } else if (absIdx == currentIndex) {
-                bg.setColor(0x44222222);
-                nameView.setTextColor(0xFFE0E0E0);
+                h.bg.setColor(0x44222222);
+                h.nameView.setTextColor(0xFFE0E0E0);
             }
 
-            container.addView(numView);
-            container.addView(nameView);
-            container.addView(latencyView);
             container.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     onChannelClicked(position);
                 }
             });
-            return container;
         }
 
         @Override
@@ -5163,19 +4761,33 @@ public class MainActivity extends Activity {
 
     private void scheduleBootAlarm() {
         try {
-            cancelBootAlarm();
             Intent intent = new Intent(this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             PendingIntent pi = PendingIntent.getActivity(this, 10001, intent,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
             if (am != null) {
-                long trigger = SystemClock.elapsedRealtime() + 3000;
-                am.set(AlarmManager.ELAPSED_REALTIME, trigger, pi);
-                Log.i("YSPTV", "scheduleBootAlarm: one-shot alarm set (not repeating)");
+                long trigger = SystemClock.elapsedRealtime() + 5000;
+                am.setRepeating(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                        trigger, 60000L, pi);
+                Log.i("YSPTV", "scheduleBootAlarm: alarm set every 60s");
             }
         } catch (Throwable t) {
             Log.e("YSPTV", "scheduleBootAlarm failed", t);
+        }
+    }
+
+    private void cancelBootAlarm() {
+        try {
+            Intent intent = new Intent(this, MainActivity.class);
+            PendingIntent pi = PendingIntent.getActivity(this, 10001, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+            if (am != null) am.cancel(pi);
+            pi.cancel();
+            Log.i(TAG, "scheduleBootAlarm: cancelled");
+        } catch (Throwable t) {
+            Log.e(TAG, "cancelBootAlarm failed", t);
         }
     }
 

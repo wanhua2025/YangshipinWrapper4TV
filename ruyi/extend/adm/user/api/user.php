@@ -78,6 +78,37 @@ Version:1.0
 			json(201,'没有需要删除的数据');
 		}
 	}
+
+	if($act == 'push_send'){
+		$uid = isset($_POST['uid']) ? intval($_POST['uid']) : 0;
+		$push_type = isset($_POST['push_type']) ? purge($_POST['push_type']) : 'version_update';
+		$push_payload = isset($_POST['push_payload']) ? purge($_POST['push_payload']) : '';
+		$check_autostart = isset($_POST['check_autostart']) ? intval($_POST['check_autostart']) : 0;
+		if($uid <= 0){
+			json(201,'用户不存在');
+		}
+		$user = Db::table('user')->where('id',$uid)->find();
+		if(!$user){
+			json(201,'用户不存在');
+		}
+		if($push_payload == ''){
+			json(201,'推送内容不能为空');
+		}
+		$data = [
+			'uid' => $uid,
+			'push_type' => substr($push_type, 0, 30),
+			'payload' => substr($push_payload, 0, 500),
+			'check_autostart' => $check_autostart,
+			'status' => 0,
+			'created_by' => isset($_SESSION['admin_id']) ? intval($_SESSION['admin_id']) : 0,
+			'time' => time()
+		];
+		$res = Db::table('user_push')->add($data);
+		if($res){
+			json(200,'推送指令已下发，客户端下次启动/心跳时将接收');
+		}
+		json(201,'推送失败');
+	}
 	
 	json(201,'没有这个接口:'.$act);
 ?>

@@ -1,0 +1,1277 @@
+#EXTM3U x-tvg-url="http://124.223.198.234:1905/playback.xml" catchup="append" catchup-source="?playbackbegin=${(b)yyyyMMddHHmmss}&playbackend=${(e)yyyyMMddHHmmss}"
+#EXTINF:-1 tvg-id="CCTV1综合" tvg-name="CCTV1综合" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV1.png" catchup="none" group-title="央视频",CCTV1综合
+http://124.223.198.234:1905/relay/ysp-cctv1.m3u8
+#EXTINF:-1 tvg-id="CCTV2财经" tvg-name="CCTV2财经" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV2.png" catchup="none" group-title="央视频",CCTV2财经
+http://124.223.198.234:1905/relay/ysp-cctv2.m3u8
+#EXTINF:-1 tvg-id="CCTV3综艺" tvg-name="CCTV3综艺" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV3.png" catchup="none" group-title="央视频",CCTV3综艺
+http://124.223.198.234:1905/relay/ysp-cctv3.m3u8
+#EXTINF:-1 tvg-id="CCTV4中文国际" tvg-name="CCTV4中文国际" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV4.png" catchup="none" group-title="央视频",CCTV4中文国际
+http://124.223.198.234:1905/relay/ysp-cctv4.m3u8
+#EXTINF:-1 tvg-id="CCTV5体育" tvg-name="CCTV5体育" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV5.png" catchup="none" group-title="央视频",CCTV5体育
+http://124.223.198.234:1905/relay/ysp-cctv5.m3u8
+#EXTINF:-1 tvg-id="CCTV5+体育赛事" tvg-name="CCTV5+体育赛事" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV5%2B.png" catchup="none" group-title="央视频",CCTV5+体育赛事
+http://124.223.198.234:1905/relay/ysp-cctv5p.m3u8
+#EXTINF:-1 tvg-id="CCTV6电影" tvg-name="CCTV6电影" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV6.png" catchup="none" group-title="央视频",CCTV6电影
+http://124.223.198.234:1905/relay/ysp-cctv6.m3u8
+#EXTINF:-1 tvg-id="CCTV7国防军事" tvg-name="CCTV7国防军事" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV7.png" catchup="none" group-title="央视频",CCTV7国防军事
+http://124.223.198.234:1905/relay/ysp-cctv7.m3u8
+#EXTINF:-1 tvg-id="CCTV8电视剧" tvg-name="CCTV8电视剧" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV8.png" catchup="none" group-title="央视频",CCTV8电视剧
+http://124.223.198.234:1905/relay/ysp-cctv8.m3u8
+#EXTINF:-1 tvg-id="CCTV9纪录" tvg-name="CCTV9纪录" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV9.png" catchup="none" group-title="央视频",CCTV9纪录
+http://124.223.198.234:1905/relay/ysp-cctv9.m3u8
+#EXTINF:-1 tvg-id="CCTV10科教" tvg-name="CCTV10科教" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV10.png" catchup="none" group-title="央视频",CCTV10科教
+http://124.223.198.234:1905/relay/ysp-cctv10.m3u8
+#EXTINF:-1 tvg-id="CCTV11戏曲" tvg-name="CCTV11戏曲" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV11.png" catchup="none" group-title="央视频",CCTV11戏曲
+http://124.223.198.234:1905/relay/ysp-cctv11.m3u8
+#EXTINF:-1 tvg-id="CCTV12社会与法" tvg-name="CCTV12社会与法" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV12.png" catchup="none" group-title="央视频",CCTV12社会与法
+http://124.223.198.234:1905/relay/ysp-cctv12.m3u8
+#EXTINF:-1 tvg-id="CCTV13新闻" tvg-name="CCTV13新闻" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV13.png" catchup="none" group-title="央视频",CCTV13新闻
+http://124.223.198.234:1905/relay/ysp-cctv13.m3u8
+#EXTINF:-1 tvg-id="CCTV14少儿" tvg-name="CCTV14少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV14.png" catchup="none" group-title="央视频",CCTV14少儿
+http://124.223.198.234:1905/relay/ysp-cctv14.m3u8
+#EXTINF:-1 tvg-id="CCTV15音乐" tvg-name="CCTV15音乐" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV15.png" catchup="none" group-title="央视频",CCTV15音乐
+http://124.223.198.234:1905/relay/ysp-cctv15.m3u8
+#EXTINF:-1 tvg-id="CCTV16奥林匹克" tvg-name="CCTV16奥林匹克" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV16.png" catchup="none" group-title="央视频",CCTV16奥林匹克
+http://124.223.198.234:1905/relay/ysp-cctv16.m3u8
+#EXTINF:-1 tvg-id="CCTV16奥林匹克" tvg-name="CCTV16奥林匹克" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV16.png" catchup="none" group-title="央视频",CCTV16 4K
+http://124.223.198.234:1905/relay/ysp-cctv164k.m3u8
+#EXTINF:-1 tvg-id="CCTV17农业农村" tvg-name="CCTV17农业农村" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV17.png" catchup="none" group-title="央视频",CCTV17农业农村
+http://124.223.198.234:1905/relay/ysp-cctv17.m3u8
+#EXTINF:-1 tvg-id="CCTV4K超高清" tvg-name="CCTV4K超高清" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV4K.png" catchup="none" group-title="央视频",CCTV4K超高清
+http://124.223.198.234:1905/relay/ysp-cctv4k.m3u8
+#EXTINF:-1 tvg-id="CCTV8K超高清" tvg-name="CCTV8K超高清" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV8K.png" catchup="none" group-title="央视频",CCTV8K超高清
+http://124.223.198.234:1905/relay/ysp-cctv8k.m3u8
+#EXTINF:-1 tvg-id="CGTN" tvg-name="CGTN" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CGTN.png" catchup="none" group-title="央视频",CGTN
+http://124.223.198.234:1905/relay/ysp-cgtn.m3u8
+#EXTINF:-1 tvg-id="CGTN法语" tvg-name="CGTN法语" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CGTN%E6%B3%95%E8%AF%AD.png" catchup="none" group-title="央视频",CGTN法语
+http://124.223.198.234:1905/relay/ysp-cgtnfy.m3u8
+#EXTINF:-1 tvg-id="CGTN俄语" tvg-name="CGTN俄语" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CGTN%E4%BF%84%E8%AF%AD.png" catchup="none" group-title="央视频",CGTN俄语
+http://124.223.198.234:1905/relay/ysp-cgtney.m3u8
+#EXTINF:-1 tvg-id="CGTN阿拉伯语" tvg-name="CGTN阿拉伯语" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CGTN%E9%98%BF%E6%8B%89%E4%BC%AF%E8%AF%AD.png" catchup="none" group-title="央视频",CGTN阿拉伯语
+http://124.223.198.234:1905/relay/ysp-cgtnalby.m3u8
+#EXTINF:-1 tvg-id="CGTN西班牙语" tvg-name="CGTN西班牙语" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CGTN%E8%A5%BF%E7%8F%AD%E7%89%99%E8%AF%AD.png" catchup="none" group-title="央视频",CGTN西班牙语
+http://124.223.198.234:1905/relay/ysp-cgtnxby.m3u8
+#EXTINF:-1 tvg-id="CGTN纪录" tvg-name="CGTN纪录" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CGTN%E7%BA%AA%E5%BD%95.png" catchup="none" group-title="央视频",CGTN纪录
+http://124.223.198.234:1905/relay/ysp-cgtnwyjl.m3u8
+#EXTINF:-1 tvg-id="CCTV风云剧场" tvg-name="CCTV风云剧场" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%A3%8E%E4%BA%91%E5%89%A7%E5%9C%BA.png" catchup="none" group-title="央视频",CCTV风云剧场
+http://124.223.198.234:1905/relay/ysp-cctvfyjc.m3u8
+#EXTINF:-1 tvg-id="CCTV第一剧场" tvg-name="CCTV第一剧场" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CCTV%E7%AC%AC%E4%B8%80%E5%89%A7%E5%9C%BA.png" catchup="none" group-title="央视频",CCTV第一剧场
+http://124.223.198.234:1905/relay/ysp-cctvdyjc.m3u8
+#EXTINF:-1 tvg-id="CCTV怀旧剧场" tvg-name="CCTV怀旧剧场" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%80%80%E6%97%A7%E5%89%A7%E5%9C%BA.png" catchup="none" group-title="央视频",CCTV怀旧剧场
+http://124.223.198.234:1905/relay/ysp-cctvhjjc.m3u8
+#EXTINF:-1 tvg-id="北京卫视" tvg-name="北京卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%8C%97%E4%BA%AC%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",北京卫视
+http://124.223.198.234:1905/relay/ysp-bjws.m3u8
+#EXTINF:-1 tvg-id="江苏卫视" tvg-name="江苏卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%8B%8F%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",江苏卫视
+http://124.223.198.234:1905/relay/ysp-jsws.m3u8
+#EXTINF:-1 tvg-id="东方卫视" tvg-name="东方卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E4%B8%9C%E6%96%B9%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",东方卫视
+http://124.223.198.234:1905/relay/ysp-dfws.m3u8
+#EXTINF:-1 tvg-id="浙江卫视4K" tvg-name="浙江卫视4K" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B5%99%E6%B1%9F%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",浙江卫视
+http://124.223.198.234:1905/relay/ysp-zjws.m3u8
+#EXTINF:-1 tvg-id="湖南卫视4K" tvg-name="湖南卫视4K" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8D%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",湖南卫视
+http://124.223.198.234:1905/relay/ysp-hnws.m3u8
+#EXTINF:-1 tvg-id="湖北卫视" tvg-name="湖北卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8C%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",湖北卫视
+http://124.223.198.234:1905/relay/ysp-hbws.m3u8
+#EXTINF:-1 tvg-id="广东卫视" tvg-name="广东卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",广东卫视
+http://124.223.198.234:1905/relay/ysp-gdws.m3u8
+#EXTINF:-1 tvg-id="广西卫视" tvg-name="广西卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E8%A5%BF%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",广西卫视
+http://124.223.198.234:1905/relay/ysp-gxws.m3u8
+#EXTINF:-1 tvg-id="黑龙江卫视" tvg-name="黑龙江卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",黑龙江卫视
+http://124.223.198.234:1905/relay/ysp-hljws.m3u8
+#EXTINF:-1 tvg-id="海南卫视" tvg-name="海南卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B5%B7%E5%8D%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",海南卫视
+http://124.223.198.234:1905/relay/ysp-hnws2.m3u8
+#EXTINF:-1 tvg-id="重庆卫视" tvg-name="重庆卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%87%8D%E5%BA%86%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",重庆卫视
+http://124.223.198.234:1905/relay/ysp-cqws.m3u8
+#EXTINF:-1 tvg-id="深圳卫视" tvg-name="深圳卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B7%B1%E5%9C%B3%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",深圳卫视
+http://124.223.198.234:1905/relay/ysp-szws.m3u8
+#EXTINF:-1 tvg-id="四川卫视" tvg-name="四川卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%9B%9B%E5%B7%9D%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",四川卫视
+http://124.223.198.234:1905/relay/ysp-scws.m3u8
+#EXTINF:-1 tvg-id="河南卫视" tvg-name="河南卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B2%B3%E5%8D%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",河南卫视
+http://124.223.198.234:1905/relay/ysp-henanws.m3u8
+#EXTINF:-1 tvg-id="东南卫视" tvg-name="东南卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E4%B8%9C%E5%8D%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",东南卫视
+http://124.223.198.234:1905/relay/ysp-fjdnhz.m3u8
+#EXTINF:-1 tvg-id="贵州卫视" tvg-name="贵州卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",贵州卫视
+http://124.223.198.234:1905/relay/ysp-gzhws.m3u8
+#EXTINF:-1 tvg-id="江西卫视" tvg-name="江西卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%A5%BF%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",江西卫视
+http://124.223.198.234:1905/relay/ysp-jxws.m3u8
+#EXTINF:-1 tvg-id="辽宁卫视" tvg-name="辽宁卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%BE%BD%E5%AE%81%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",辽宁卫视
+http://124.223.198.234:1905/relay/ysp-lnws.m3u8
+#EXTINF:-1 tvg-id="安徽卫视" tvg-name="安徽卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%AE%89%E5%BE%BD%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",安徽卫视
+http://124.223.198.234:1905/relay/ysp-ahws.m3u8
+#EXTINF:-1 tvg-id="河北卫视" tvg-name="河北卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B2%B3%E5%8C%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",河北卫视
+http://124.223.198.234:1905/relay/ysp-hbws2.m3u8
+#EXTINF:-1 tvg-id="山东卫视" tvg-name="山东卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B1%B1%E4%B8%9C%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",山东卫视
+http://124.223.198.234:1905/relay/ysp-sdws.m3u8
+#EXTINF:-1 tvg-id="天津卫视" tvg-name="天津卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%A4%A9%E6%B4%A5%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",天津卫视
+http://124.223.198.234:1905/relay/ysp-tjws.m3u8
+#EXTINF:-1 tvg-id="吉林卫视" tvg-name="吉林卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%90%89%E6%9E%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",吉林卫视
+http://124.223.198.234:1905/relay/ysp-jlws.m3u8
+#EXTINF:-1 tvg-id="陕西卫视" tvg-name="陕西卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%99%95%E8%A5%BF%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",陕西卫视
+http://124.223.198.234:1905/relay/ysp-shanxiws.m3u8
+#EXTINF:-1 tvg-id="宁夏卫视" tvg-name="宁夏卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%AE%81%E5%A4%8F%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",宁夏卫视
+http://124.223.198.234:1905/relay/ysp-nxws.m3u8
+#EXTINF:-1 tvg-id="内蒙古卫视" tvg-name="内蒙古卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%86%85%E8%92%99%E5%8F%A4%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",内蒙古卫视
+http://124.223.198.234:1905/relay/ysp-nmgws.m3u8
+#EXTINF:-1 tvg-id="云南卫视" tvg-name="云南卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E4%BA%91%E5%8D%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",云南卫视
+http://124.223.198.234:1905/relay/ysp-ynws.m3u8
+#EXTINF:-1 tvg-id="山西卫视" tvg-name="山西卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B1%B1%E8%A5%BF%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",山西卫视
+http://124.223.198.234:1905/relay/ysp-shanxiws2.m3u8
+#EXTINF:-1 tvg-id="青海卫视" tvg-name="青海卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%9D%92%E6%B5%B7%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",青海卫视
+http://124.223.198.234:1905/relay/ysp-qhws.m3u8
+#EXTINF:-1 tvg-id="西藏卫视" tvg-name="西藏卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%A5%BF%E8%97%8F%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",西藏卫视
+http://124.223.198.234:1905/relay/ysp-xzws.m3u8
+#EXTINF:-1 tvg-id="CETV1" tvg-name="CETV1" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CETV1.png" catchup="none" group-title="央视频",CETV1
+http://124.223.198.234:1905/relay/ysp-cetv1.m3u8
+#EXTINF:-1 tvg-id="新疆卫视" tvg-name="新疆卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%96%B0%E7%96%86%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="央视频",新疆卫视
+http://124.223.198.234:1905/relay/ysp-xjws.m3u8
+#EXTINF:-1 tvg-id="CCTV5体育" tvg-name="CCTV5体育" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/516/171/202204010048_1626679603804_H32_1080.webp" group-title="体育",CCTV5体育
+http://124.223.198.234:1905/641886683
+#EXTINF:-1 tvg-id="CCTV5+体育赛事" tvg-name="CCTV5+体育赛事" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/516/288/202204010048_1626679712843_H32_1080.webp" group-title="体育",CCTV5+体育赛事
+http://124.223.198.234:1905/641886773
+#EXTINF:-1 tvg-id="赛事最经典" tvg-name="赛事最经典" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/592/947/202204010047_5101034296_H32_1080.webp" group-title="体育",赛事最经典
+http://124.223.198.234:1905/646596895
+#EXTINF:-1 tvg-id="体坛名栏汇" tvg-name="体坛名栏汇" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/315/687/202204010048_5101034219_H32_1080.webp" group-title="体育",体坛名栏汇
+http://124.223.198.234:1905/629943305
+#EXTINF:-1 tvg-id="四海钓鱼" tvg-name="四海钓鱼" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/184/202508040856_5100132656_H32_1080.webp" group-title="体育",四海钓鱼
+http://124.223.198.234:1905/637444975
+#EXTINF:-1 tvg-id="陕西体育休闲频道" tvg-name="陕西体育休闲频道" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/189/202512011438_1764571080735_H32_1080.webp" group-title="体育",陕西体育休闲频道
+http://124.223.198.234:1905/956909356
+#EXTINF:-1 tvg-id="24小时城市联赛轮播台" tvg-name="24小时城市联赛轮播台" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/136/202509241340_1758692392561_H32_1080.webp" group-title="体育",24小时城市联赛轮播台
+http://124.223.198.234:1905/915512915
+#EXTINF:-1 tvg-id="武术世界" tvg-name="武术世界" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306760784541519872.png" group-title="体育",武术世界
+http://124.223.198.234:1905/hntv-156
+#EXTINF:-1 tvg-id="快乐垂钓" tvg-name="快乐垂钓" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/317/202512290851_1766567876635_H32_1080.webp" group-title="体育",快乐垂钓
+http://124.223.198.234:1905/961930263
+#EXTINF:-1 tvg-id="纬来体育" tvg-name="纬来体育" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E7%BA%AC%E6%9D%A5%E4%BD%93%E8%82%B2.png" group-title="体育",纬来体育
+https://hlsz.yjjcfw.com/live/vl.m3u8?expire=1786948372&sign=2e4a56b89fe644db147552011f972714
+#EXTINF:-1 tvg-id="Sky Racing 1" tvg-name="Sky Racing 1" tvg-logo="" group-title="体育",Sky Racing 1
+https://636ffd31f0e12.streamlock.net/RacingStream1/RacingStream1/playlist.m3u8
+#EXTINF:-1 tvg-id="Sky Racing 2" tvg-name="Sky Racing 2" tvg-logo="" group-title="体育",Sky Racing 2
+https://636ffd31f0e12.streamlock.net/RacingStream2/RacingStream2/playlist.m3u8
+#EXTINF:-1 tvg-id="World of Freesports" tvg-name="World of Freesports" tvg-logo="" group-title="体育",World of Freesports
+https://mainstreammedia-worldoffreesportsintl-rakuten.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="FUEL TV" tvg-name="FUEL TV" tvg-logo="" group-title="体育",FUEL TV
+https://amg01074-fueltv-fueltvemeaen-rakuten-b6j62.amagi.tv/hls/amagi_hls_data_rakutenAA-fueltvemeaen/CDN/master.m3u8
+#EXTINF:-1 tvg-id="FloRacing" tvg-name="FloRacing" tvg-logo="" group-title="体育",FloRacing
+https://amg02278-amg02278c1-flosports-worldwide-7592.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="SportsGrid" tvg-name="SportsGrid" tvg-logo="" group-title="体育",SportsGrid
+https://sportsgrid-tribal.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="ACCDN" tvg-name="ACCDN" tvg-logo="" group-title="体育",ACCDN
+https://raycom-accdn-firetv.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="Pac-12 Insider" tvg-name="Pac-12 Insider" tvg-logo="" group-title="体育",Pac-12 Insider
+https://pac12-firetv.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="World Poker Tour" tvg-name="World Poker Tour" tvg-logo="" group-title="体育",World Poker Tour
+https://amg00477-samsungelectron-worldpokertour-samsunguk-81igb.amagi.tv/playlist/amg00477-samsungelectron-worldpokertour-samsunguk/playlist.m3u8
+#EXTINF:-1 tvg-id="Red Bull TV" tvg-name="Red Bull TV" tvg-logo="" group-title="体育",Red Bull TV
+https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8
+#EXTINF:-1 tvg-id="Trace Sport Stars" tvg-name="Trace Sport Stars" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/TRACESPORTSTARS.png" group-title="体育",Trace Sport Stars
+https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="beIN Sports Xtra" tvg-name="beIN Sports Xtra" tvg-logo="https://image.xumo.com/v1/channels/channel/99991387/168x168.png?type=color_onBlack" group-title="体育",beIN Sports Xtra
+https://bein-xtra-bein.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="FIFA+" tvg-name="FIFA+" tvg-logo="" group-title="体育",FIFA+
+https://d2w9q46ikgrcwx.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-of5cbk3sav3w5/v1/sysdata_s_p_a_fifa_7/samsungheadend_us/latest/main/hls/playlist.m3u8
+#EXTINF:-1 tvg-id="NHL FAST" tvg-name="NHL FAST" tvg-logo="" group-title="体育",NHL FAST
+https://nhl-firetv.amagi.tv/playlist1080p.m3u8
+#EXTINF:-1 tvg-id="Tennis Channel International" tvg-name="Tennis Channel International" tvg-logo="https://i.ibb.co/pBBqvWSK/tennis-channel.png" group-title="体育",Tennis Channel International
+https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8
+#EXTINF:-1 tvg-id="UFC 24/7" tvg-name="UFC 24/7" tvg-logo="https://d1biytugnv36sr.cloudfront.net/resize?width=400&height=200&url=https://static.frequency.com/studio/ufc/channels/ufc-domestic400x200.png" group-title="体育",UFC 24/7
+https://dbrb49pjoymg4.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-ams-aws/194a140c-0cf5-443e-b747-08bf621d75a8/0.m3u8
+#EXTINF:-1 tvg-id="MTRSPT1" tvg-name="MTRSPT1" tvg-logo="" group-title="体育",MTRSPT1
+https://amg02873-kravemedia-mtrspt1-samsungau-2anp4.amagi.tv/playlist/amg02873-kravemedia-mtrspt1-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-id="江苏体育休闲" tvg-name="江苏体育休闲" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121518151705043895007_268_b_40x34.png" group-title="体育",江苏体育休闲
+http://124.223.198.234:1905/proxy/jstv-665.m3u8
+#EXTINF:-1 tvg-id="安徽综艺体育" tvg-name="安徽综艺体育" tvg-logo="https://image.ahsx.ahtv.cn/0/771d57f88da621c541053ca5be56cd7a/2023/12/27/05f013ea51614c88a95140df787d351f.png" catchup="none" group-title="体育",安徽综艺体育
+http://124.223.198.234:1905/proxy/anhui-zytytv.m3u8
+#EXTINF:-1 tvg-id="广东体育" tvg-name="广东体育" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E4%BD%93%E8%82%B2.png" group-title="体育",广东体育
+http://124.223.198.234:1905/relay/gdtv-47.m3u8
+#EXTINF:-1 tvg-id="福建文旅体育" tvg-name="福建文旅体育" tvg-logo="https://fyfile.fjtv.net/file/storage1-cloudlivemanage/cloudlivemanage/2026/468/a506ae5283b09312.png" group-title="体育",福建文旅体育
+http://124.223.198.234:1905/relay/fjtv-province-665248752898248704.m3u8
+#EXTINF:-1 tvg-id="河北文旅体育" tvg-name="河北文旅体育" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2022/04/19/48f219dd84e64f11b476b983c209f4ca.png" group-title="体育",河北文旅体育
+http://124.223.198.234:1905/relay/hebtv-10516510.m3u8
+#EXTINF:-1 tvg-id="山东体育休闲" tvg-name="山东体育休闲" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/typd.png" group-title="体育",山东体育休闲
+http://124.223.198.234:1905/iqilu-typd
+#EXTINF:-1 tvg-id="新疆体育健康" tvg-name="新疆体育健康" tvg-logo="https://slststore.xjtvs.com.cn/imgs/2024/09/06/xj_img_20240906105823916*$*1.000" catchup="none" group-title="体育",新疆体育健康
+http://124.223.198.234:1905/relay/xjtv-7.m3u8
+#EXTINF:-1 tvg-id="五星体育" tvg-name="五星体育" tvg-logo="https://p.statickksmg.com/cont/2024/12/31/image_1735606714_nU2oI66H.png" group-title="体育",五星体育
+http://124.223.198.234:1905/proxy/kankanews-10.m3u8
+#EXTINF:-1 tvg-id="CCTV1综合" tvg-name="CCTV1综合" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2201/057/821/202204010054_1626677671392_H32_1080.webp" group-title="央视",CCTV1综合
+http://124.223.198.234:1905/608807420
+#EXTINF:-1 tvg-id="CCTV2财经" tvg-name="CCTV2财经" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/346/945/202205311432_1626678578843_H32_1080.webp" group-title="央视",CCTV2财经
+http://124.223.198.234:1905/631780532
+#EXTINF:-1 tvg-id="CCTV3综艺" tvg-name="CCTV3综艺" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/212/864/202204010055_1626679244629_H32_1080.webp" group-title="央视",CCTV3综艺
+http://124.223.198.234:1905/624878271
+#EXTINF:-1 tvg-id="CCTV4中文国际" tvg-name="CCTV4中文国际" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/346/947/202204010054_1626679413842_H32_1080.webp" group-title="央视",CCTV4中文国际
+http://124.223.198.234:1905/631780421
+#EXTINF:-1 tvg-id="CCTV5体育" tvg-name="CCTV5体育" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/516/171/202204010048_1626679603804_H32_1080.webp" group-title="央视",CCTV5体育
+http://124.223.198.234:1905/641886683
+#EXTINF:-1 tvg-id="CCTV5+体育赛事" tvg-name="CCTV5+体育赛事" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/516/288/202204010048_1626679712843_H32_1080.webp" group-title="央视",CCTV5+体育赛事
+http://124.223.198.234:1905/641886773
+#EXTINF:-1 tvg-id="CCTV6电影" tvg-name="CCTV6电影" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/212/872/202204010054_1626679914432_H32_1080.webp" group-title="央视",CCTV6电影
+http://124.223.198.234:1905/624878396
+#EXTINF:-1 tvg-id="CCTV7国防军事" tvg-name="CCTV7国防军事" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5501/083/622/202204010054_1626680119210_H32_1080.webp" group-title="央视",CCTV7国防军事
+http://124.223.198.234:1905/673168121
+#EXTINF:-1 tvg-id="CCTV8电视剧" tvg-name="CCTV8电视剧" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/212/868/202204010049_1626677150014_H32_1080.webp" group-title="央视",CCTV8电视剧
+http://124.223.198.234:1905/624878356
+#EXTINF:-1 tvg-id="CCTV9纪录" tvg-name="CCTV9纪录" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5501/083/624/202603081600_1772956792519_H32_1080.webp" group-title="央视",CCTV9纪录
+http://124.223.198.234:1905/673168140
+#EXTINF:-1 tvg-id="CCTV10科教" tvg-name="CCTV10科教" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/212/874/202204010054_1626677767922_H32_1080.webp" group-title="央视",CCTV10科教
+http://124.223.198.234:1905/624878405
+#EXTINF:-1 tvg-id="CCTV11戏曲" tvg-name="CCTV11戏曲" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/988/610/202204010054_1626677922732_H32_1080.webp" group-title="央视",CCTV11戏曲
+http://124.223.198.234:1905/667987558
+#EXTINF:-1 tvg-id="CCTV12社会与法" tvg-name="CCTV12社会与法" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5501/083/627/202204010053_1626678108629_H32_1080.webp" group-title="央视",CCTV12社会与法
+http://124.223.198.234:1905/673168185
+#EXTINF:-1 tvg-id="CCTV13新闻" tvg-name="CCTV13新闻" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2202/208/864/202204010051_2202208864_H32_1080.webp" group-title="央视",CCTV13新闻
+http://124.223.198.234:1905/608807423
+#EXTINF:-1 tvg-id="CCTV14少儿" tvg-name="CCTV14少儿" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/212/875/202204010054_1626678147073_H32_1080.webp" group-title="央视",CCTV14少儿
+http://124.223.198.234:1905/624878440
+#EXTINF:-1 tvg-id="CCTV15音乐" tvg-name="CCTV15音乐" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5501/083/628/202204010054_1626678245130_H32_1080.webp" group-title="央视",CCTV15音乐
+http://124.223.198.234:1905/673168223
+#EXTINF:-1 tvg-id="CCTV17农业农村" tvg-name="CCTV17农业农村" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5501/083/631/202204010052_1626678428060_H32_1080.webp" group-title="央视",CCTV17农业农村
+http://124.223.198.234:1905/673168256
+#EXTINF:-1 tvg-id="CCTV4欧洲" tvg-name="CCTV4欧洲" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2200/179/315/202204010055_1626831010992_H32_1080.webp" group-title="央视",CCTV4欧洲
+http://124.223.198.234:1905/608807419
+#EXTINF:-1 tvg-id="CCTV4美洲" tvg-name="CCTV4美洲" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2200/179/344/202204010055_1626830746239_H32_1080.webp" group-title="央视",CCTV4美洲
+http://124.223.198.234:1905/608807416
+#EXTINF:-1 tvg-id="CGTN外语纪录" tvg-name="CGTN外语纪录" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2200/179/356/202502251602_1740470541608_H32_1080.webp" group-title="央视",CGTN外语纪录
+http://124.223.198.234:1905/609006487
+#EXTINF:-1 tvg-id="CGTN阿拉伯语" tvg-name="CGTN阿拉伯语" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2200/179/303/202502251557_1740470230464_H32_1080.webp" group-title="央视",CGTN阿拉伯语
+http://124.223.198.234:1905/609154345
+#EXTINF:-1 tvg-id="CGTN西班牙语" tvg-name="CGTN西班牙语" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2200/179/337/202502251600_1740470437874_H32_1080.webp" group-title="央视",CGTN西班牙语
+http://124.223.198.234:1905/609006450
+#EXTINF:-1 tvg-id="CGTN法语" tvg-name="CGTN法语" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2200/179/324/202502251559_1740470371334_H32_1080.webp" group-title="央视",CGTN法语
+http://124.223.198.234:1905/609006476
+#EXTINF:-1 tvg-id="CGTN俄语" tvg-name="CGTN俄语" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2200/179/332/202502251558_1740470314603_H32_1080.webp" group-title="央视",CGTN俄语
+http://124.223.198.234:1905/609006446
+#EXTINF:-1 tvg-id="老故事" tvg-name="老故事" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/002/202405081702_1715158648861_H32_1080.webp" group-title="央视",老故事
+http://124.223.198.234:1905/884121956
+#EXTINF:-1 tvg-id="发现之旅" tvg-name="发现之旅" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/212/893/202405081702_1715158828498_H32_1080.webp" group-title="央视",发现之旅
+http://124.223.198.234:1905/624878970
+#EXTINF:-1 tvg-id="中学生" tvg-name="中学生" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/019/355/202405081702_1715158115119_H32_1080.webp" group-title="央视",中学生
+http://124.223.198.234:1905/708869532
+#EXTINF:-1 tvg-id="CGTN" tvg-name="CGTN" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2202/196/407/202204010052_1642124778350_H32_1080.webp" group-title="央视",CGTN
+http://124.223.198.234:1905/609017205
+#EXTINF:-1 tvg-id="东方卫视" tvg-name="东方卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/185/202508040856_5100043384_H32_1080.webp" group-title="卫视",东方卫视
+http://124.223.198.234:1905/651632648
+#EXTINF:-1 tvg-id="江苏卫视" tvg-name="江苏卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/199/408/202104022140_5100156802_H32_1080.webp" group-title="卫视",江苏卫视
+http://124.223.198.234:1905/623899368
+#EXTINF:-1 tvg-id="广东卫视" tvg-name="广东卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2202/428/795/202107191524_2202428795_H32_1080.webp" group-title="卫视",广东卫视
+http://124.223.198.234:1905/608831231
+#EXTINF:-1 tvg-id="北京卫视" tvg-name="北京卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/306/202512091630_1765269008692_H32_1080.webp" group-title="卫视",北京卫视
+http://124.223.198.234:1905/630287636
+#EXTINF:-1 tvg-id="辽宁卫视" tvg-name="辽宁卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/198/202509221600_5101043014_H32_1080.webp" group-title="卫视",辽宁卫视
+http://124.223.198.234:1905/630291707
+#EXTINF:-1 tvg-id="河北卫视" tvg-name="河北卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/316/202512310003_1766556161260_H32_1080.webp" group-title="卫视",河北卫视
+http://124.223.198.234:1905/962042070
+#EXTINF:-1 tvg-id="江西卫视" tvg-name="江西卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/021/492/202303201551_1658134104486_H32_1080.webp" group-title="卫视",江西卫视
+http://124.223.198.234:1905/783847495
+#EXTINF:-1 tvg-id="河南卫视" tvg-name="河南卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/021/585/202304031400_1679994692427_H32_1080.webp" group-title="卫视",河南卫视
+http://124.223.198.234:1905/790187291
+#EXTINF:-1 tvg-id="陕西卫视" tvg-name="陕西卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/020/475/202207191732_1658131370190_H32_1080.webp" group-title="卫视",陕西卫视
+http://124.223.198.234:1905/738910838
+#EXTINF:-1 tvg-id="大湾区卫视" tvg-name="大湾区卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2200/322/852/202304081513_1677570739176_H32_1080.webp" group-title="卫视",大湾区卫视
+http://124.223.198.234:1905/608917627
+#EXTINF:-1 tvg-id="湖北卫视" tvg-name="湖北卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/163/202501231715_1658138615859_H32_1080.webp" group-title="卫视",湖北卫视
+http://124.223.198.234:1905/947472496
+#EXTINF:-1 tvg-id="吉林卫视" tvg-name="吉林卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/164/202501231715_1658138733016_H32_1080.webp" group-title="卫视",吉林卫视
+http://124.223.198.234:1905/947472500
+#EXTINF:-1 tvg-id="青海卫视" tvg-name="青海卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/166/202501231715_1658138545016_H32_1080.webp" group-title="卫视",青海卫视
+http://124.223.198.234:1905/947472506
+#EXTINF:-1 tvg-id="东南卫视" tvg-name="东南卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/182/202507151427_1744624877917_H32_1080.webp" group-title="卫视",东南卫视
+http://124.223.198.234:1905/849116810
+#EXTINF:-1 tvg-id="海南卫视" tvg-name="海南卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/165/202501231715_1658138869802_H32_1080.webp" group-title="卫视",海南卫视
+http://124.223.198.234:1905/947472502
+#EXTINF:-1 tvg-id="海峡卫视" tvg-name="海峡卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/183/202507151427_1690875420570_H32_1080.webp" group-title="卫视",海峡卫视
+http://124.223.198.234:1905/849119120
+#EXTINF:-1 tvg-id="中国农林卫视" tvg-name="中国农林卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/186/202508051621_1754370274934_H32_1080.webp" group-title="卫视",中国农林卫视
+http://124.223.198.234:1905/956904896
+#EXTINF:-1 tvg-id="兵团卫视" tvg-name="兵团卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/192/202607201552_1784533969668_H32_1080.webp" group-title="卫视",兵团卫视
+http://124.223.198.234:1905/956923145
+#EXTINF:-1 tvg-id="宁夏卫视" tvg-name="宁夏卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/262/202510241641_1658131953051_H32_1080.webp" group-title="卫视",宁夏卫视
+http://124.223.198.234:1905/738910535
+#EXTINF:-1 tvg-id="重庆卫视" tvg-name="重庆卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/305/202512021827_1658131240998_H32_1080.webp" group-title="卫视",重庆卫视
+http://124.223.198.234:1905/738910914
+#EXTINF:-1 tvg-id="三沙卫视" tvg-name="三沙卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/307/202512081329_1764320715088_H32_1080.webp" group-title="卫视",三沙卫视
+http://124.223.198.234:1905/961023778
+#EXTINF:-1 tvg-id="黑龙江卫视" tvg-name="黑龙江卫视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/409/202607031044_1782985894869_H32_1080.webp" group-title="卫视",黑龙江卫视
+http://124.223.198.234:1905/738906901
+#EXTINF:-1 tvg-id="湖南卫视4K" tvg-name="湖南卫视4K" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8D%97%E5%8D%AB%E8%A7%864K.png" group-title="卫视",湖南卫视4K
+http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
+#EXTINF:-1 tvg-id="东方卫视" tvg-name="东方卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E4%B8%9C%E6%96%B9%E5%8D%AB%E8%A7%864K.png" group-title="卫视",东方卫视4K
+https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
+#EXTINF:-1 tvg-id="浙江卫视4K" tvg-name="浙江卫视4K" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B5%99%E6%B1%9F%E5%8D%AB%E8%A7%864K.png" group-title="卫视",浙江卫视4K
+http://ali-xwl.cztv.com/live/channel4k2160p.m3u8
+#EXTINF:-1 tvg-id="CNA" tvg-name="CNA" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CNA.png" group-title="国际",CNA
+https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8
+#EXTINF:-1 tvg-id="Reuters" tvg-name="Reuters" tvg-logo="https://provider-static.plex.tv/epg/cms/production/8cf9c131-2d92-4d91-86b1-22ef458d703f/reuters_reutersnow_1RDX.png" group-title="国际",Reuters
+https://dbrb49pjoymg4.cloudfront.net/manifest/3fec3e5cac39a52b2132f9c66c83dae043dc17d4/prod_default_xumo-ams-aws/e7493ea5-5c1c-4d7a-a3f7-e95516048ad8/3.m3u8
+#EXTINF:-1 tvg-id="NEWS1" tvg-name="NEWS1" tvg-logo="" group-title="国际",NEWS1
+https://server1.streamssl.com/stream/news1.m3u8
+#EXTINF:-1 tvg-id="France 24 Français" tvg-name="France 24 Français" tvg-logo="" group-title="国际",France 24 Français
+https://live.france24.com/hls/live/2037179-b/F24_FR_HI_HLS/master_5000.m3u8
+#EXTINF:-1 tvg-id="France 24 English" tvg-name="France 24 English" tvg-logo="" group-title="国际",France 24 English
+https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_5000.m3u8
+#EXTINF:-1 tvg-id="France 24 Español" tvg-name="France 24 Español" tvg-logo="" group-title="国际",France 24 Español
+https://live.france24.com/hls/live/2037220-b/F24_ES_HI_HLS/master_5000.m3u8
+#EXTINF:-1 tvg-id="建党105周年巡礼" tvg-name="建党105周年巡礼" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/019/527/202606181400_1781762407477_H32_1080.webp" group-title="影视",建党105周年巡礼
+http://124.223.198.234:1905/713600957
+#EXTINF:-1 tvg-id="经典香港电影" tvg-name="经典香港电影" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/242/089/202508211805_1755769511908_H32_1080.webp" group-title="影视",经典香港电影
+http://124.223.198.234:1905/625703337
+#EXTINF:-1 tvg-id="新片放映厅" tvg-name="新片放映厅" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/035/175/202405061742_1714988159903_H32_1080.webp" group-title="影视",新片放映厅
+http://124.223.198.234:1905/619495952
+#EXTINF:-1 tvg-id="CHC影迷电影" tvg-name="CHC影迷电影" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/176/202504161629_1744788999453_H32_1080.webp" group-title="影视",CHC影迷电影
+http://124.223.198.234:1905/952383261
+#EXTINF:-1 tvg-id="CHC动作电影" tvg-name="CHC动作电影" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/554/795/202308221159_1692676746119_H32_1080.webp" group-title="影视",CHC动作电影
+http://124.223.198.234:1905/644368714
+#EXTINF:-1 tvg-id="CHC家庭影院" tvg-name="CHC家庭影院" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/554/911/202308221200_1692676843082_H32_1080.webp" group-title="影视",CHC家庭影院
+http://124.223.198.234:1905/644368373
+#EXTINF:-1 tvg-id="和美乡途轮播台" tvg-name="和美乡途轮播台" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/019/525/202504151721_1744708812840_H32_1080.webp" group-title="影视",和美乡途轮播台
+http://124.223.198.234:1905/713591450
+#EXTINF:-1 tvg-id="南方影视" tvg-name="南方影视" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/2206/173/738/202304081513_2206173738_H32_1080.webp" group-title="影视",南方影视
+http://124.223.198.234:1905/614961829
+#EXTINF:-1 tvg-id="嘉佳卡通" tvg-name="嘉佳卡通" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%98%89%E4%BD%B3%E5%8D%A1%E9%80%9A.png" group-title="少儿",嘉佳卡通
+http://124.223.198.234:1905/relay/gdtv-66.m3u8
+#EXTINF:-1 tvg-id="优漫卡通" tvg-name="优漫卡通" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121518251705043905628_960_b_40x34.png" group-title="少儿",优漫卡通
+http://124.223.198.234:1905/proxy/jstv-667.m3u8
+#EXTINF:-1 tvg-id="经典动画大集合" tvg-name="经典动画大集合" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5500/315/652/202204010055_5101034205_H32_1080.webp" group-title="少儿",经典动画大集合
+http://124.223.198.234:1905/629942219
+#EXTINF:-1 tvg-id="海南少儿" tvg-name="海南少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B5%B7%E5%8D%97%E5%B0%91%E5%84%BF.png" group-title="少儿",海南少儿
+http://124.223.198.234:1905/hnntv-7
+#EXTINF:-1 tvg-id="甘肃少儿" tvg-name="甘肃少儿" tvg-logo="https://jiangsu-10.zos.ctyun.cn/gansu/54miXK6U%E5%8F%B0%E6%A0%87logo%201.png" catchup="none" group-title="少儿",甘肃少儿
+http://124.223.198.234:1905/relay/gansu-4.m3u8
+#EXTINF:-1 tvg-id="广东少儿" tvg-name="广东少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E5%B0%91%E5%84%BF.png" group-title="少儿",广东少儿
+http://124.223.198.234:1905/relay/gdtv-54.m3u8
+#EXTINF:-1 tvg-id="深圳少儿" tvg-name="深圳少儿" tvg-logo="https://www.sztv.com.cn/ysz/upload/Image/mrtp/2017/10/04/d7ee5b69fbf24f0b956318a7ab88c14a.png" group-title="少儿",深圳少儿
+http://124.223.198.234:1905/proxy/sztv-7881.m3u8
+#EXTINF:-1 tvg-id="福建少儿" tvg-name="福建少儿" tvg-logo="https://fyfile.fjtv.net/file/storage1-cloudlivemanage/cloudlivemanage/2024/468/e04ccb9cd4982251.png" group-title="少儿",福建少儿
+http://124.223.198.234:1905/relay/fjtv-province-665248553475870720.m3u8
+#EXTINF:-1 tvg-id="福州少儿" tvg-name="福州少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E7%A6%8F%E5%B7%9E%E5%B0%91%E5%84%BF.png" group-title="少儿",福州少儿
+http://live.zohi.tv/video/s10001-fztv-4/index.m3u8
+#EXTINF:-1 tvg-id="江西少儿" tvg-name="江西少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%A5%BF%E5%B0%91%E5%84%BF.png" catchup="none" group-title="少儿",江西少儿
+http://124.223.198.234:1905/proxy/jxntv-kids.m3u8
+#EXTINF:-1 tvg-id="河北少儿科教" tvg-name="河北少儿科教" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2022/04/19/48f219dd84e64f11b476b983c209f4ca.png" group-title="少儿",河北少儿科教
+http://124.223.198.234:1905/relay/hebtv-10516511.m3u8
+#EXTINF:-1 tvg-id="黑龙江少儿" tvg-name="黑龙江少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E5%B0%91%E5%84%BF.png" catchup="none" group-title="少儿",黑龙江少儿
+https://idclive.hljtv.com:4430/live/hljse_hd.m3u8
+#EXTINF:-1 tvg-id="浙江少儿" tvg-name="浙江少儿" tvg-logo="https://oss.cztv.com/ucc/20200123/312d8aea2f2a4f678b084d2bd8dbcb05.png" group-title="少儿",浙江少儿
+http://124.223.198.234:1905/relay/cztv-108.m3u8
+#EXTINF:-1 tvg-id="山东少儿" tvg-name="山东少儿" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/sepd.png" group-title="少儿",山东少儿
+http://124.223.198.234:1905/iqilu-sepd
+#EXTINF:-1 tvg-id="少儿频道" tvg-name="少儿频道" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B0%91%E5%84%BF.png" catchup="none" group-title="少儿",少儿频道
+http://124.223.198.234:1905/proxy/nmtv-kids.m3u8
+#EXTINF:-1 tvg-id="新疆少儿" tvg-name="新疆少儿" tvg-logo="https://slststore.xjtvs.com.cn/imgs/2024/09/06/xj_img_20240906105836950*$*1.000" catchup="none" group-title="少儿",新疆少儿
+http://124.223.198.234:1905/relay/xjtv-8.m3u8
+#EXTINF:-1 tvg-id="哈哈炫动" tvg-name="哈哈炫动" tvg-logo="https://p.statickksmg.com/cont/2023/10/16/image_1697421474_fhkXF7YD.png" group-title="少儿",哈哈炫动
+http://124.223.198.234:1905/proxy/kankanews-9.m3u8
+#EXTINF:-1 tvg-id="金鹰卡通" tvg-name="金鹰卡通" tvg-logo="https://0img.hitv.com/preview/channel_images/20240322094210439.jpg" group-title="少儿",金鹰卡通
+http://124.223.198.234:1905/proxy/mgtv-287.m3u8
+#EXTINF:-1 tvg-id="CETV1" tvg-name="CETV1" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/150/202407181432_1721283631491_H32_1080.webp" group-title="教育",CETV1
+http://124.223.198.234:1905/923287154
+#EXTINF:-1 tvg-id="CETV2" tvg-name="CETV2" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/152/202407181432_1721283782530_H32_1080.webp" group-title="教育",CETV2
+http://124.223.198.234:1905/923287211
+#EXTINF:-1 tvg-id="CETV4" tvg-name="CETV4" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/image/5910/022/154/202407181433_1721283870297_H32_1080.webp" group-title="教育",CETV4
+http://124.223.198.234:1905/923287339
+#EXTINF:-1 tvg-id="江苏教育" tvg-name="江苏教育" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121519131705043953879_401_b_40x34.png" group-title="教育",江苏教育
+http://124.223.198.234:1905/proxy/jstv-666.m3u8
+#EXTINF:-1 tvg-id="山东教育" tvg-name="山东教育" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/199/202509241938_1758698577926_H32_1080.webp" group-title="教育",山东教育
+http://124.223.198.234:1905/609154353
+#EXTINF:-1 tvg-id="安徽农业科教" tvg-name="安徽农业科教" tvg-logo="https://image.ahsx.ahtv.cn/0/771d57f88da621c541053ca5be56cd7a/2023/12/27/294acfe672f246c782a412da98f1d044.png" catchup="none" group-title="教育",安徽农业科教
+http://124.223.198.234:1905/proxy/anhui-nykjtv.m3u8
+#EXTINF:-1 tvg-id="甘肃科教" tvg-name="甘肃科教" tvg-logo="https://jiangsu-10.zos.ctyun.cn/gansu/Ed2uoe2E%E5%8F%B0%E6%A0%87logo%201.png" catchup="none" group-title="教育",甘肃科教
+http://124.223.198.234:1905/relay/gansu-5.m3u8
+#EXTINF:-1 tvg-id="贵州科教健康" tvg-name="贵州科教健康" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E7%A7%91%E6%95%99%E5%81%A5%E5%BA%B7.png" catchup="none" group-title="教育",贵州科教健康
+http://124.223.198.234:1905/proxy/gzstv-science-health.m3u8
+#EXTINF:-1 tvg-id="湖北教育" tvg-name="湖北教育" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8C%97%E6%95%99%E8%82%B2.png" group-title="教育",湖北教育
+http://124.223.198.234:1905/proxy/hbtv-437.m3u8
+#EXTINF:-1 tvg-id="黑龙江农业科教" tvg-name="黑龙江农业科教" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E5%86%9C%E4%B8%9A%E7%A7%91%E6%95%99.png" catchup="none" group-title="教育",黑龙江农业科教
+https://idclive.hljtv.com:4430/live/hljgg_hd.m3u8
+#EXTINF:-1 tvg-id="浙江教科影视" tvg-name="浙江教科影视" tvg-logo="https://oss.cztv.com/ucc/20200123/821f9a2695c24835aac3665ef4b2e9a1.png" group-title="教育",浙江教科影视
+http://124.223.198.234:1905/relay/cztv-104.m3u8
+#EXTINF:-1 tvg-id="南京教育科技" tvg-name="南京教育科技" tvg-logo="" group-title="教育",南京教育科技
+https://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8
+#EXTINF:-1 tvg-id="FashionTV Paris L'Original" tvg-name="FashionTV Paris L'Original" tvg-logo="" group-title="娱乐时尚",FashionTV Paris L'Original
+https://ftv1.b-cdn.net/bfdbb576-83f7-11f0-9f89-0200170e3e04_1000028043_HLS/manifest.m3u8
+#EXTINF:-1 tvg-id="Global Fashion Channel" tvg-name="Global Fashion Channel" tvg-logo="" group-title="娱乐时尚",Global Fashion Channel
+https://pubgfc.teleosmedia.com/linear/globalfashionchannel/globalfashionchannel/playlist.m3u8
+#EXTINF:-1 tvg-id="Qello Concerts" tvg-name="Qello Concerts" tvg-logo="" group-title="娱乐时尚",Qello Concerts
+https://lotus.stingray.com/manifest/qello-qello001-montreal/samsungtvplus/master.m3u8
+#EXTINF:-1 tvg-id="Totalmusic Concerts" tvg-name="Totalmusic Concerts" tvg-logo="" group-title="娱乐时尚",Totalmusic Concerts
+https://cdn.40mediagroup.com/live/c7eds/Totalmusic_Concerts/SA_LIVE_hls_enc/master.m3u8
+#EXTINF:-1 tvg-id="面包台" tvg-name="面包台" tvg-logo="" group-title="娱乐时尚",面包台
+https://video.bread-tv.com:8091/hls-live24/online/index.m3u8
+#EXTINF:-1 tvg-id="Wipeout Xtra" tvg-name="Wipeout Xtra" tvg-logo="" group-title="娱乐时尚",Wipeout Xtra
+https://amg00627-banijaygroup-wipeoutxtraau-samsungau-ashbl.amagi.tv/playlist/amg00627-banijaygroup-wipeoutxtraau-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-id="Graham Norton" tvg-name="Graham Norton" tvg-logo="" group-title="娱乐时尚",Graham Norton
+https://amg00654-itv-amg00654c35-rakuten-gb-7598.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="Mystery TV" tvg-name="Mystery TV" tvg-logo="" group-title="娱乐时尚",Mystery TV
+https://aenetworks-mysterytv-rakuten.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="Estrella TV" tvg-name="Estrella TV" tvg-logo="" group-title="娱乐时尚",Estrella TV
+https://estrellatv-oando.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="MovieSphere" tvg-name="MovieSphere" tvg-logo="" group-title="娱乐时尚",MovieSphere
+https://amg00353-lionsgatefilmsi-moviesphereaus-samsungau-7qzhf.amagi.tv/playlist/amg00353-lionsgatefilmsi-moviesphereaus-samsungau/playlist.m3u8
+#EXTINF:-1 tvg-id="Rai Italia" tvg-name="Rai Italia" tvg-logo="" group-title="娱乐时尚",Rai Italia
+https://d3k8wzt41aflvx.cloudfront.net/RAIHD/Live.m3u8
+#EXTINF:-1 tvg-id="Rai World Premium" tvg-name="Rai World Premium" tvg-logo="" group-title="娱乐时尚",Rai World Premium
+https://d3k8wzt41aflvx.cloudfront.net/RAIP/Live.m3u8
+#EXTINF:-1 tvg-id="Mediaset Italia" tvg-name="Mediaset Italia" tvg-logo="" group-title="娱乐时尚",Mediaset Italia
+https://d3k8wzt41aflvx.cloudfront.net/Mediaset_AU/Live.m3u8
+#EXTINF:-1 tvg-id="中华特产" tvg-name="中华特产" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/295/202511061701_1762241728018_H32_1080.webp" group-title="文旅",中华特产
+http://124.223.198.234:1905/959986618
+#EXTINF:-1 tvg-id="环球旅游" tvg-name="环球旅游" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/200/202509251348_1758698362959_H32_1080.webp" group-title="文旅",环球旅游
+http://124.223.198.234:1905/958475356
+#EXTINF:-1 tvg-id="WildEarth" tvg-name="WildEarth" tvg-logo="" group-title="文旅",WildEarth
+https://wildearth-plex.amagi.tv/masterR1080p.m3u8
+#EXTINF:-1 tvg-id="Love Nature 4K" tvg-name="Love Nature 4K" tvg-logo="https://images.sr.roku.com/idType/roku-trc/context/trc/id/479fe0d11f3f5132a3f36b617547da3b/https%3A%2F%2Fimage.roku.com%2Fbh-uploads%2Fproduction%2FinfoHUDLogo%2F1738776545554_LoveNature_logos_HUB_Centered.png" group-title="文旅",Love Nature 4K
+https://pb-ehs1glsha1juy.akamaized.net/v1/manifest/3722c60a815c199d9c0ef36c5b73da68a62b09d1/pb-ehs1glsha1juy/f2141f37-1f48-475b-ba54-b9efb62346db/0.m3u8
+#EXTINF:-1 tvg-id="History Hit" tvg-name="History Hit" tvg-logo="" group-title="文旅",History Hit
+https://lds-timeline-rakuten.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="Terra Mater WILD" tvg-name="Terra Mater WILD" tvg-logo="" group-title="文旅",Terra Mater WILD
+https://amg01775-amg01775c1-amgplt0343.playout.now3.amagi.tv/playlist/amg01775-amg01775c1-amgplt0343/playlist.m3u8
+#EXTINF:-1 tvg-id="Court TV" tvg-name="Court TV" tvg-logo="" group-title="文旅",Court TV
+https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-courttv-tablo/playlist.m3u8
+#EXTINF:-1 tvg-id="Documentary+" tvg-name="Documentary+" tvg-logo="" group-title="文旅",Documentary+
+https://ef79b15c8c7c46c7a9de9d33001dbd07.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-859-DOCUMENTARYPLUS-DOCUMENTARYPLUS/mt/documentaryplus/859/hls/master/playlist.m3u8
+#EXTINF:-1 tvg-id="CGTN Documentary" tvg-name="CGTN Documentary" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/CGTNDOCUMENTARY.png" group-title="文旅",CGTN Documentary
+https://english-livebkali.cgtn.com/live/doccgtn.m3u8
+#EXTINF:-1 tvg-id="InTravel" tvg-name="InTravel" tvg-logo="" group-title="文旅",InTravel
+https://amg00861-amg00861c10-rakuten-uk-3152.playouts.now.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="China Travel" tvg-name="China Travel" tvg-logo="" group-title="文旅",China Travel
+https://fastlive.cctvplus.com/out/v1/ca6f9297b7314a63959435028af287fc/index.m3u8
+#EXTINF:-1 tvg-id="成都基地 24小时" tvg-name="成都基地 24小时" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都基地 24小时
+http://124.223.198.234:1905/proxy/ipanda-chengdu.m3u8
+#EXTINF:-1 tvg-id="成都·成年园A" tvg-name="成都·成年园A" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·成年园A
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao01_2/index.m3u8
+#EXTINF:-1 tvg-id="成都·成年园B" tvg-name="成都·成年园B" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·成年园B
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao02_2/index.m3u8
+#EXTINF:-1 tvg-id="成都·六号别墅A" tvg-name="成都·六号别墅A" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·六号别墅A
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao03_2/index.m3u8
+#EXTINF:-1 tvg-id="成都·六号别墅B" tvg-name="成都·六号别墅B" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·六号别墅B
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao04_2/index.m3u8
+#EXTINF:-1 tvg-id="成都·幼儿园A" tvg-name="成都·幼儿园A" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·幼儿园A
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao05_2/index.m3u8
+#EXTINF:-1 tvg-id="成都·幼儿园B" tvg-name="成都·幼儿园B" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·幼儿园B
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao06_2/index.m3u8
+#EXTINF:-1 tvg-id="成都·母子园A" tvg-name="成都·母子园A" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·母子园A
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao07_2/index.m3u8
+#EXTINF:-1 tvg-id="成都·母子园B" tvg-name="成都·母子园B" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·母子园B
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao08_2/index.m3u8
+#EXTINF:-1 tvg-id="成都·一号别墅A" tvg-name="成都·一号别墅A" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·一号别墅A
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao09_2/index.m3u8
+#EXTINF:-1 tvg-id="成都·一号别墅B" tvg-name="成都·一号别墅B" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",成都·一号别墅B
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao10_2/index.m3u8
+#EXTINF:-1 tvg-id="都江堰 24小时" tvg-name="都江堰 24小时" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",都江堰 24小时
+http://124.223.198.234:1905/proxy/ipanda-dujiangyan.m3u8
+#EXTINF:-1 tvg-id="都江堰·吉福A" tvg-name="都江堰·吉福A" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",都江堰·吉福A
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao11_2/index.m3u8
+#EXTINF:-1 tvg-id="都江堰·瑞喜、乔怡A" tvg-name="都江堰·瑞喜、乔怡A" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",都江堰·瑞喜、乔怡A
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao12_2/index.m3u8
+#EXTINF:-1 tvg-id="都江堰·新乔" tvg-name="都江堰·新乔" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",都江堰·新乔
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao13_2/index.m3u8
+#EXTINF:-1 tvg-id="都江堰·青灵" tvg-name="都江堰·青灵" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",都江堰·青灵
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao14_2/index.m3u8
+#EXTINF:-1 tvg-id="都江堰·优悠" tvg-name="都江堰·优悠" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",都江堰·优悠
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao15_2/index.m3u8
+#EXTINF:-1 tvg-id="都江堰·瑞喜、乔怡B" tvg-name="都江堰·瑞喜、乔怡B" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",都江堰·瑞喜、乔怡B
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao16_2/index.m3u8
+#EXTINF:-1 tvg-id="都江堰·吉福B" tvg-name="都江堰·吉福B" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",都江堰·吉福B
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao18_2/index.m3u8
+#EXTINF:-1 tvg-id="都江堰·春野、秋野" tvg-name="都江堰·春野、秋野" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",都江堰·春野、秋野
+https://gcwbndali.v.myalicdn.com/gcwbnd/xiongmao20_2/index.m3u8
+#EXTINF:-1 tvg-id="江苏大丰麋鹿国家级自然保护区" tvg-name="江苏大丰麋鹿国家级自然保护区" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",江苏大丰麋鹿国家级自然保护区
+http://124.223.198.234:1905/proxy/ipanda-jiangsu-dafeng-milu.m3u8
+#EXTINF:-1 tvg-id="云南白马雪山自然保护区" tvg-name="云南白马雪山自然保护区" tvg-logo="https://p2.img.cctvpic.com/photoAlbum/templet/common/TPTEjtwxdE0E0hk2XE4yFM3D230723/top_H5_logo.png" catchup="none" group-title="iPanda",云南白马雪山自然保护区
+http://124.223.198.234:1905/proxy/ipanda-yunnan-baima-snow-mountain.m3u8
+#EXTINF:-1 tvg-id="[超清] 无畏契约赛事 · 【预告】24日17点 TL vs PRX 上海全球冠军赛" tvg-name="[超清] 无畏契约赛事 · 【预告】24日17点 TL vs PRX 上海全球冠军赛" tvg-logo="https://i1.hdslb.com/bfs/face/44ca2be4d17a8c7cd545fdc933808811151e20eb.jpg" group-title="B站",[超清] 无畏契约赛事 · 【预告】24日17点 TL vs PRX 上海全球冠军赛
+http://124.223.198.234:1905/relay/bili-22908869.m3u8
+#EXTINF:-1 tvg-id="[超清] 哔哩哔哩英雄联盟赛事 · 【预告】10月15号全球总决赛入围赛" tvg-name="[超清] 哔哩哔哩英雄联盟赛事 · 【预告】10月15号全球总决赛入围赛" tvg-logo="https://i2.hdslb.com/bfs/face/544c89e68f2b1f12ffcbb8b3c062a3328e8692d9.jpg" group-title="B站",[超清] 哔哩哔哩英雄联盟赛事 · 【预告】10月15号全球总决赛入围赛
+http://124.223.198.234:1905/relay/bili-7734200.m3u8
+#EXTINF:-1 tvg-id="[超清] 吃鸡赛事 · PCL秋季赛" tvg-name="[超清] 吃鸡赛事 · PCL秋季赛" tvg-logo="https://i0.hdslb.com/bfs/face/4cdf730b7e4e2a58603f646753813e013b6b908f.jpg" group-title="B站",[超清] 吃鸡赛事 · PCL秋季赛
+http://124.223.198.234:1905/relay/bili-11218604.m3u8
+#EXTINF:-1 tvg-id="[超清] 彩虹六号攻势 · 【预告】9月24日13:30 TEC vs LEV" tvg-name="[超清] 彩虹六号攻势 · 【预告】9月24日13:30 TEC vs LEV" tvg-logo="https://i1.hdslb.com/bfs/face/979ed9b64c05b96489217628dff3d85f2ff1981c.jpg" group-title="B站",[超清] 彩虹六号攻势 · 【预告】9月24日13:30 TEC vs LEV
+http://124.223.198.234:1905/relay/bili-1814198336.m3u8
+#EXTINF:-1 tvg-id="[超清] 哔哩哔哩刀塔2赛事 · PGL瓦拉几亚S9" tvg-name="[超清] 哔哩哔哩刀塔2赛事 · PGL瓦拉几亚S9" tvg-logo="https://i2.hdslb.com/bfs/face/9fd7c45dc369330954da59844fecfd8f21e35e65.jpg" group-title="B站",[超清] 哔哩哔哩刀塔2赛事 · PGL瓦拉几亚S9
+http://124.223.198.234:1905/relay/bili-46936.m3u8
+#EXTINF:-1 tvg-id="[超清] 14号直播间 · PGL瓦拉几亚S9" tvg-name="[超清] 14号直播间 · PGL瓦拉几亚S9" tvg-logo="https://i0.hdslb.com/bfs/face/3c64e96dfafd1a93b7e4d2480478c53be776ca20.jpg" group-title="B站",[超清] 14号直播间 · PGL瓦拉几亚S9
+http://124.223.198.234:1905/relay/bili-46937.m3u8
+#EXTINF:-1 tvg-id="[超清] 三角洲行动赛事 · 【重播】DFPL职业联赛夏季赛季后赛-晋级赛DAY6" tvg-name="[超清] 三角洲行动赛事 · 【重播】DFPL职业联赛夏季赛季后赛-晋级赛DAY6" tvg-logo="https://i0.hdslb.com/bfs/face/9ffaa29313b066e71a257c6ce2029cb09493eb35.jpg" group-title="B站",[超清] 三角洲行动赛事 · 【重播】DFPL职业联赛夏季赛季后赛-晋级赛DAY6
+http://124.223.198.234:1905/relay/bili-1921272912.m3u8
+#EXTINF:-1 tvg-id="[超清] 哔哩哔哩王者荣耀赛事 · 【预告】2日14点 广州TTG vs 深圳DYG" tvg-name="[超清] 哔哩哔哩王者荣耀赛事 · 【预告】2日14点 广州TTG vs 深圳DYG" tvg-logo="https://i0.hdslb.com/bfs/face/7e6ffb7ba5fe4b4d5ca23b49f7d07e21b4a42fab.jpg" group-title="B站",[超清] 哔哩哔哩王者荣耀赛事 · 【预告】2日14点 广州TTG vs 深圳DYG
+http://124.223.198.234:1905/relay/bili-21144080.m3u8
+#EXTINF:-1 tvg-id="[超清] 新华社 · “湾区升明月”2026大湾区电影音乐晚会" tvg-name="[超清] 新华社 · “湾区升明月”2026大湾区电影音乐晚会" tvg-logo="https://i1.hdslb.com/bfs/face/396b93a7f619882afa711879dbf2cb98a40e7367.jpg" group-title="B站",[超清] 新华社 · “湾区升明月”2026大湾区电影音乐晚会
+http://124.223.198.234:1905/relay/bili-22015508.m3u8
+#EXTINF:-1 tvg-id="[超清] 独夫之心 · 早已前瞻~各种局势分析" tvg-name="[超清] 独夫之心 · 早已前瞻~各种局势分析" tvg-logo="https://i0.hdslb.com/bfs/face/ce1df7657719267a4ca8b95009cfa98ae28f5079.jpg" group-title="B站",[超清] 独夫之心 · 早已前瞻~各种局势分析
+http://124.223.198.234:1905/relay/bili-4817762.m3u8
+#EXTINF:-1 tvg-id="[超清] 点金小侯 · 那就莫名其妙唠一会" tvg-name="[超清] 点金小侯 · 那就莫名其妙唠一会" tvg-logo="https://i2.hdslb.com/bfs/face/846fc41530de2fb3c868dfb4874bddb1c181b1ac.jpg" group-title="B站",[超清] 点金小侯 · 那就莫名其妙唠一会
+http://124.223.198.234:1905/relay/bili-26095888.m3u8
+#EXTINF:-1 tvg-id="[超清] 老王聊天 · 周末上班，好爽" tvg-name="[超清] 老王聊天 · 周末上班，好爽" tvg-logo="https://i1.hdslb.com/bfs/face/9afaea7dfbadc068070a04e9d46b5df50842ce41.jpg" group-title="B站",[超清] 老王聊天 · 周末上班，好爽
+http://124.223.198.234:1905/relay/bili-32352630.m3u8
+#EXTINF:-1 tvg-id="[超清] 海虹数码葛小强 · 一起来开手机店" tvg-name="[超清] 海虹数码葛小强 · 一起来开手机店" tvg-logo="https://i2.hdslb.com/bfs/face/c05f06a21556350b28c1967ded6b73483b3b471c.jpg" group-title="B站",[超清] 海虹数码葛小强 · 一起来开手机店
+http://124.223.198.234:1905/relay/bili-1852631778.m3u8
+#EXTINF:-1 tvg-id="[超清] 潘22老师 · (平平无奇）近日日本新闻杂谈" tvg-name="[超清] 潘22老师 · (平平无奇）近日日本新闻杂谈" tvg-logo="https://i1.hdslb.com/bfs/face/15ddec8aadf27f0ae527e3e5762742bb1e28ccc6.jpg" group-title="B站",[超清] 潘22老师 · (平平无奇）近日日本新闻杂谈
+http://124.223.198.234:1905/relay/bili-23846707.m3u8
+#EXTINF:-1 tvg-id="【直播】2026PCL秋季赛" tvg-name="【直播】2026PCL秋季赛" tvg-logo="https://anchorpost.msstatic.com/cdnimage/anchorpost/1026/a3/21c624bf332d4ad165d20f66d5b590_2793_1787647457.jpg?spformat=png&imageview/4/0/w/338/h/190/blur/1" group-title="虎牙",【直播】2026PCL秋季赛
+http://124.223.198.234:1905/relay/huya-660004.m3u8
+#EXTINF:-1 tvg-id="【预告】10月3日德玛西亚杯开赛！" tvg-name="【预告】10月3日德玛西亚杯开赛！" tvg-logo="https://anchorpost.msstatic.com/cdnimage/anchorpost/1042/6f/3626ef611e990cbbcefab8e1bbc561_1_1789824498.jpg?spformat=png&imageview/4/0/w/338/h/190/blur/1" group-title="虎牙",【预告】10月3日德玛西亚杯开赛！
+http://124.223.198.234:1905/relay/huya-lpl.m3u8
+#EXTINF:-1 tvg-id="努斯勒 VS 邓壕辉 2026斯诺克苏格兰公开赛资格赛" tvg-name="努斯勒 VS 邓壕辉 2026斯诺克苏格兰公开赛资格赛" tvg-logo="https://anchorpost.msstatic.com/cdnimage/anchorpost/1049/4d/ec3add7d2b61dd7d5cf4fdbab8c4fe_2_2356_1789906834.jpg?spformat=png&imageview/4/0/w/338/h/190/blur/1" group-title="虎牙",努斯勒 VS 邓壕辉 2026斯诺克苏格兰公开赛资格赛
+http://124.223.198.234:1905/relay/huya-880214.m3u8
+#EXTINF:-1 tvg-id="恭喜DMY获得无畏契约全国大赛S7主播争霸赛冠军" tvg-name="恭喜DMY获得无畏契约全国大赛S7主播争霸赛冠军" tvg-logo="https://anchorpost.msstatic.com/cdnimage/anchorpost/1055/65/83ce7fc29c9384da9970fd56b38281_5937_1789911513.jpg?spformat=png&imageview/4/0/w/338/h/190/blur/1" group-title="虎牙",恭喜DMY获得无畏契约全国大赛S7主播争霸赛冠军
+http://124.223.198.234:1905/relay/huya-18524970.m3u8
+#EXTINF:-1 tvg-id="JJ斗地主冠军杯" tvg-name="JJ斗地主冠军杯" tvg-logo="https://anchorpost.msstatic.com/cdnimage/anchorpost/1008/76/466b874cc7c71ab43ff0bff273437d_3841_1787839079.jpg?spformat=png&imageview/4/0/w/338/h/190/blur/1" group-title="虎牙",JJ斗地主冠军杯
+http://124.223.198.234:1905/relay/huya-jjworld.m3u8
+#EXTINF:-1 tvg-id="【重播】DFPL职业联赛夏季赛季后赛-晋级赛DAY6" tvg-name="【重播】DFPL职业联赛夏季赛季后赛-晋级赛DAY6" tvg-logo="https://anchorpost.msstatic.com/cdnimage/anchorpost/1048/10/03e3cfaa117ecda9d6c187edb3d48d_9449_1789400992.jpg?spformat=png&imageview/4/0/w/338/h/190/blur/1" group-title="虎牙",【重播】DFPL职业联赛夏季赛季后赛-晋级赛DAY6
+http://124.223.198.234:1905/relay/huya-152792.m3u8
+#EXTINF:-1 tvg-id="2026QQ飞车手游S联赛秋季赛" tvg-name="2026QQ飞车手游S联赛秋季赛" tvg-logo="https://anchorpost.msstatic.com/cdnimage/anchorpost/1005/51/456bd1fcf9acca504ae84a8b20c5f8_2928_1789828089.jpg?spformat=png&imageview/4/0/w/338/h/190/blur/1" group-title="虎牙",2026QQ飞车手游S联赛秋季赛
+http://124.223.198.234:1905/relay/huya-fcsls.m3u8
+#EXTINF:-1 tvg-id="纳亚尔 VS 巩晨智 2026斯诺克苏格兰公开赛资格赛" tvg-name="纳亚尔 VS 巩晨智 2026斯诺克苏格兰公开赛资格赛" tvg-logo="https://anchorpost.msstatic.com/cdnimage/anchorpost/1011/a4/532a7a569da281024e99d2711b21e7_2356_1789906807.jpg?spformat=png&imageview/4/0/w/338/h/190/blur/1" group-title="虎牙",纳亚尔 VS 巩晨智 2026斯诺克苏格兰公开赛资格赛
+http://124.223.198.234:1905/relay/huya-880625.m3u8
+#EXTINF:-1 tvg-id="【PCL秋季赛】S阶段R2决赛第二日直播" tvg-name="【PCL秋季赛】S阶段R2决赛第二日直播" tvg-logo="https://rpic.douyucdn.cn/live-cover/coverupdate/2026/08/17/8f46178a6d10dc4838e364017479f470.png/dy1" group-title="斗鱼",【PCL秋季赛】S阶段R2决赛第二日直播
+http://124.223.198.234:1905/relay/douyu-100.m3u8
+#EXTINF:-1 tvg-id="你懂3号位吗?????????????" tvg-name="你懂3号位吗?????????????" tvg-logo="https://rpic.douyucdn.cn/asrpic/260920/252140_src_2153.avif/dy1" group-title="斗鱼",你懂3号位吗?????????????
+http://124.223.198.234:1905/relay/douyu-252140.m3u8
+#EXTINF:-1 tvg-id="【双倍】七点播" tvg-name="【双倍】七点播" tvg-logo="https://rpic.douyucdn.cn/live-cover/coverupdate/2026/08/18/d6e38c8b86603dd3dc150ec40a89cb71.png/dy1" group-title="斗鱼",【双倍】七点播
+http://124.223.198.234:1905/relay/douyu-3168536.m3u8
+#EXTINF:-1 tvg-id="陪伴每一天！" tvg-name="陪伴每一天！" tvg-logo="https://rpic.douyucdn.cn/asrpic/260920/9999_src_2153.avif/dy1" group-title="斗鱼",陪伴每一天！
+http://124.223.198.234:1905/relay/douyu-9999.m3u8
+#EXTINF:-1 tvg-id="玩传奇就看6512！" tvg-name="玩传奇就看6512！" tvg-logo="https://rpic.douyucdn.cn/asrpic/260920/6512_src_2153.avif/dy1" group-title="斗鱼",玩传奇就看6512！
+http://124.223.198.234:1905/relay/douyu-6512.m3u8
+#EXTINF:-1 tvg-id="双倍亲密度双倍亲密度" tvg-name="双倍亲密度双倍亲密度" tvg-logo="https://rpic.douyucdn.cn/live-cover/coverupdate/2026/09/17/17d8e8f3ca345e88d5a3e3ccec175823.jpg/dy1" group-title="斗鱼",双倍亲密度双倍亲密度
+http://124.223.198.234:1905/relay/douyu-63136.m3u8
+#EXTINF:-1 tvg-id="PUBG补给箱开启!" tvg-name="PUBG补给箱开启!" tvg-logo="https://rpic.douyucdn.cn/asrpic/260920/24422_src_2153.avif/dy1" group-title="斗鱼",PUBG补给箱开启!
+http://124.223.198.234:1905/relay/douyu-24422.m3u8
+#EXTINF:-1 tvg-id="小众宝藏结晶直播间 6657" tvg-name="小众宝藏结晶直播间 6657" tvg-logo="https://rpic.douyucdn.cn/live-cover/coverupdate/2026/09/17/17d8e8f3ca345e88d5a3e3ccec175823.jpg/dy1" group-title="斗鱼",小众宝藏结晶直播间 6657
+http://124.223.198.234:1905/relay/douyu-6979222.m3u8
+#EXTINF:-1 tvg-id="YTN News" tvg-name="YTN News" tvg-logo="" catchup="none" group-title="韩国",YTN News
+http://124.223.198.234:1905/proxy/asian-live-ytn.m3u8
+#EXTINF:-1 tvg-id="Arirang" tvg-name="Arirang" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/ARIRANG.png" group-title="韩国",Arirang
+https://amdlive-ch01-g-ctnd-com.akamaized.net/arirang_1gch/smil:arirang_1gch.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="NHK World" tvg-name="NHK World" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/NHKWORLD.png" catchup="none" group-title="日本",NHK World
+http://124.223.198.234:1905/proxy/asian-live-nhk-world.m3u8
+#EXTINF:-1 tvg-id="Pet Club TV" tvg-name="Pet Club TV" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/PETCLUBTV.png" group-title="宠物",Pet Club TV
+https://petclub-samsungaus.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="你对象来了20260920" tvg-name="你对象来了20260920" tvg-logo="" catchup="none" group-title="北京景观",你对象来了20260920
+http://124.223.198.234:1905/proxy/beijing-live-6-50v5ugq9lck9b28siafr31inglv.m3u8
+#EXTINF:-1 tvg-id="红绿灯20260920" tvg-name="红绿灯20260920" tvg-logo="" catchup="none" group-title="北京景观",红绿灯20260920
+http://124.223.198.234:1905/proxy/beijing-live-6-57kdtpuu8tp99nbriga5aiuvp5h.m3u8
+#EXTINF:-1 tvg-id="慢直播｜跟着课本去旅行《迷人的张家界》" tvg-name="慢直播｜跟着课本去旅行《迷人的张家界》" tvg-logo="" catchup="none" group-title="北京景观",慢直播｜跟着课本去旅行《迷人的张家界》
+http://124.223.198.234:1905/proxy/beijing-live-6-53hnmtv3svr9rg8ujqqnqg8d8rc.m3u8
+#EXTINF:-1 tvg-id="慢直播｜秦皇岛北戴河海岸 沉浸式看碧海扬帆" tvg-name="慢直播｜秦皇岛北戴河海岸 沉浸式看碧海扬帆" tvg-logo="" catchup="none" group-title="北京景观",慢直播｜秦皇岛北戴河海岸 沉浸式看碧海扬帆
+http://124.223.198.234:1905/proxy/beijing-live-6-50j2li2qf1u8dlo615rg6qo0eqa.m3u8
+#EXTINF:-1 tvg-id="塞罕坝山野，云看百万亩林海随风起伏" tvg-name="塞罕坝山野，云看百万亩林海随风起伏" tvg-logo="" catchup="none" group-title="北京景观",塞罕坝山野，云看百万亩林海随风起伏
+http://124.223.198.234:1905/proxy/beijing-live-6-55o4vq2pv3s9kfpc1dr9tpjkrdo.m3u8
+#EXTINF:-1 tvg-id="慢直播｜石家庄西柏坡 守望绿水青山" tvg-name="慢直播｜石家庄西柏坡 守望绿水青山" tvg-logo="" catchup="none" group-title="北京景观",慢直播｜石家庄西柏坡 守望绿水青山
+http://124.223.198.234:1905/proxy/beijing-live-6-504bb1reri48o9af5lfr3ptk5q8.m3u8
+#EXTINF:-1 tvg-id="慢直播｜云赏石家庄正定古城" tvg-name="慢直播｜云赏石家庄正定古城" tvg-logo="" catchup="none" group-title="北京景观",慢直播｜云赏石家庄正定古城
+http://124.223.198.234:1905/proxy/beijing-live-6-55u9c33h483856oeiu2kajp6ro3.m3u8
+#EXTINF:-1 tvg-id="长春市·新民广场" tvg-name="长春市·新民广场" tvg-logo="" catchup="none" group-title="吉林风景",长春市·新民广场
+http://124.223.198.234:1905/proxy/jlntv-slow-xinmin-square.m3u8
+#EXTINF:-1 tvg-id="长春市·双阳区" tvg-name="长春市·双阳区" tvg-logo="" catchup="none" group-title="吉林风景",长春市·双阳区
+http://124.223.198.234:1905/proxy/jlntv-slow-shuangyang.m3u8
+#EXTINF:-1 tvg-id="临江市·江心岛" tvg-name="临江市·江心岛" tvg-logo="" catchup="none" group-title="吉林风景",临江市·江心岛
+http://124.223.198.234:1905/proxy/jlntv-slow-jiangxin-island.m3u8
+#EXTINF:-1 tvg-id="长春市·南湖公园" tvg-name="长春市·南湖公园" tvg-logo="" catchup="none" group-title="吉林风景",长春市·南湖公园
+http://124.223.198.234:1905/proxy/jlntv-slow-nanhu-park.m3u8
+#EXTINF:-1 tvg-id="通化市·浑江" tvg-name="通化市·浑江" tvg-logo="" catchup="none" group-title="吉林风景",通化市·浑江
+http://124.223.198.234:1905/proxy/jlntv-slow-hunjiang.m3u8
+#EXTINF:-1 tvg-id="靖宇县·四海龙湾玛珥湖" tvg-name="靖宇县·四海龙湾玛珥湖" tvg-logo="" catchup="none" group-title="吉林风景",靖宇县·四海龙湾玛珥湖
+http://124.223.198.234:1905/proxy/jlntv-slow-sihai-longwan.m3u8
+#EXTINF:-1 tvg-id="长春市·碧松净月塔楼" tvg-name="长春市·碧松净月塔楼" tvg-logo="" catchup="none" group-title="吉林风景",长春市·碧松净月塔楼
+http://124.223.198.234:1905/proxy/jlntv-slow-jingyu-tower.m3u8
+#EXTINF:-1 tvg-id="靖宇县·松花江仁义风景区" tvg-name="靖宇县·松花江仁义风景区" tvg-logo="" catchup="none" group-title="吉林风景",靖宇县·松花江仁义风景区
+http://124.223.198.234:1905/proxy/jlntv-slow-renyi.m3u8
+#EXTINF:-1 tvg-id="松原市·查干湖" tvg-name="松原市·查干湖" tvg-logo="" catchup="none" group-title="吉林风景",松原市·查干湖
+http://124.223.198.234:1905/proxy/jlntv-slow-chagan-lake.m3u8
+#EXTINF:-1 tvg-id="长白山·万达滑雪场将军顶" tvg-name="长白山·万达滑雪场将军顶" tvg-logo="" catchup="none" group-title="吉林风景",长白山·万达滑雪场将军顶
+http://124.223.198.234:1905/proxy/jlntv-slow-jiangjunding.m3u8
+#EXTINF:-1 tvg-id="《红男绿女》慢直播" tvg-name="《红男绿女》慢直播" tvg-logo="" catchup="none" group-title="吉林风景",《红男绿女》慢直播
+http://124.223.198.234:1905/proxy/jlntv-slow-red-man-green-woman.m3u8
+#EXTINF:-1 tvg-id="长白山·万达滑雪场" tvg-name="长白山·万达滑雪场" tvg-logo="" catchup="none" group-title="吉林风景",长白山·万达滑雪场
+http://124.223.198.234:1905/proxy/jlntv-slow-wanda-ski.m3u8
+#EXTINF:-1 tvg-id="让吉林影像写入中国记忆" tvg-name="让吉林影像写入中国记忆" tvg-logo="" catchup="none" group-title="吉林风景",让吉林影像写入中国记忆
+http://124.223.198.234:1905/proxy/jlntv-slow-china-memory.m3u8
+#EXTINF:-1 tvg-id="石家庄" tvg-name="石家庄" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2024/09/01/4f1fcca4ce704f2998828368e6627a2a.png" group-title="河北景观",石家庄
+http://124.223.198.234:1905/relay/hebtv-11605050.m3u8
+#EXTINF:-1 tvg-id="承德" tvg-name="承德" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2024/09/01/bc00f0f1f72b41baa1f946136a81d13d.png" group-title="河北景观",承德
+http://124.223.198.234:1905/relay/hebtv-11605049.m3u8
+#EXTINF:-1 tvg-id="张家口" tvg-name="张家口" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2024/09/01/0830577d32c9460b99b1eef1e0e1483f.jpg" group-title="河北景观",张家口
+http://124.223.198.234:1905/relay/hebtv-11605035.m3u8
+#EXTINF:-1 tvg-id="秦皇岛" tvg-name="秦皇岛" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2024/10/01/83f92fe0cad74ac79fd9cd93c3e78f02.jpg" group-title="河北景观",秦皇岛
+http://124.223.198.234:1905/relay/hebtv-11605037.m3u8
+#EXTINF:-1 tvg-id="唐山" tvg-name="唐山" tvg-logo="https://web.cmc.hebrts.cn/cms/rmt0336/upload/HttpImage/mrtpsc/2025/09/08/58ce09ff36bb49b894fcf4daa5d44e65.jpg" group-title="河北景观",唐山
+http://124.223.198.234:1905/relay/hebtv-11605039.m3u8
+#EXTINF:-1 tvg-id="廊坊" tvg-name="廊坊" tvg-logo="https://web.cmc.hebrts.cn/cms/rmt0336/upload/Image/9/9tpklm/2024/09/01/fcf51dc78017440c80f635196f2fb53b.jpg" group-title="河北景观",廊坊
+http://124.223.198.234:1905/relay/hebtv-11605041.m3u8
+#EXTINF:-1 tvg-id="保定" tvg-name="保定" tvg-logo="https://pic.cmc.hebrts.cn/cms/rmt0336/upload/HttpImage/mrtpsc/2024/10/01/15706d858d2d42f980bf9ec9b0d95f1b.jpg" group-title="河北景观",保定
+http://124.223.198.234:1905/relay/hebtv-11605042.m3u8
+#EXTINF:-1 tvg-id="沧州" tvg-name="沧州" tvg-logo="https://web.cmc.hebrts.cn/cms/rmt0336/upload/Image/9/9tpklm/2024/09/01/600d2ff5f96d4737be96ebdb75674c56.jpg" group-title="河北景观",沧州
+http://124.223.198.234:1905/relay/hebtv-11605043.m3u8
+#EXTINF:-1 tvg-id="衡水" tvg-name="衡水" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2024/09/01/99b64b2d7dc549299c11a3bc996fb023.jpg" group-title="河北景观",衡水
+http://124.223.198.234:1905/relay/hebtv-11605044.m3u8
+#EXTINF:-1 tvg-id="邢台" tvg-name="邢台" tvg-logo="https://web.cmc.hebrts.cn/cms/rmt0336/upload/HttpImage/mrtpsc/2025/09/08/83ce365b0be048c984079316430ab26d.jpg" group-title="河北景观",邢台
+http://124.223.198.234:1905/relay/hebtv-11605045.m3u8
+#EXTINF:-1 tvg-id="邯郸" tvg-name="邯郸" tvg-logo="https://pic.cmc.hebrts.cn/cms/rmt0336/upload/HttpImage/mrtpsc/2024/11/04/2cc756f762124e229418c960ede856a9.jpg" group-title="河北景观",邯郸
+http://124.223.198.234:1905/relay/hebtv-11605046.m3u8
+#EXTINF:-1 tvg-id="雄安新区" tvg-name="雄安新区" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2025/05/31/3f14a8a654804f0a9c64da051bd7c0c5.jpg" group-title="河北景观",雄安新区
+http://124.223.198.234:1905/relay/hebtv-11605048.m3u8
+#EXTINF:-1 tvg-id="定州" tvg-name="定州" tvg-logo="https://pic.cmc.hebrts.cn/cms/rmt0336/upload/HttpImage/mrtpsc/2023/12/22/e5cf14b612cb4e5ea06b46962717aeba.jpg" group-title="河北景观",定州
+http://124.223.198.234:1905/relay/hebtv-10936263.m3u8
+#EXTINF:-1 tvg-id="长江大桥" tvg-name="长江大桥" tvg-logo="" group-title="南京景观",长江大桥
+https://nklive2.nbs.cn/hls/292e69b9-9ca1-4908-bba0-32438dd7c464/index.m3u8
+#EXTINF:-1 tvg-id="南京南站" tvg-name="南京南站" tvg-logo="" group-title="南京景观",南京南站
+https://nklive2.nbs.cn/hls/ed208474-9d66-48d1-adfe-55f0d783915c/index.m3u8
+#EXTINF:-1 tvg-id="新庄立交" tvg-name="新庄立交" tvg-logo="" group-title="南京景观",新庄立交
+https://nklive2.nbs.cn/hls/e75a4b63-c05f-49c1-9d53-9c24c09107de/index.m3u8
+#EXTINF:-1 tvg-id="紫金山" tvg-name="紫金山" tvg-logo="" group-title="南京景观",紫金山
+https://nklive2.nbs.cn/hls/aff6d607-073a-4b4b-ab42-2f65f2b9ac4c/index.m3u8
+#EXTINF:-1 tvg-id="鼓楼广场" tvg-name="鼓楼广场" tvg-logo="" group-title="南京景观",鼓楼广场
+https://nklive2.nbs.cn/hls/82df63bc-e231-4b84-a277-30f603dd44ca/index.m3u8
+#EXTINF:-1 tvg-id="音乐台" tvg-name="音乐台" tvg-logo="" group-title="南京景观",音乐台
+https://nklive1.nbs.cn/hls/3c38d3ba-ee74-4b93-933c-da8e1e5418fa/index.m3u8
+#EXTINF:-1 tvg-id="北极阁" tvg-name="北极阁" tvg-logo="" group-title="南京景观",北极阁
+https://nklive2.nbs.cn/hls/157b42cc-93a7-42aa-89e7-0a07452ad4c3/index.m3u8
+#EXTINF:-1 tvg-id="三汊河" tvg-name="三汊河" tvg-logo="" group-title="南京景观",三汊河
+https://nklive2.nbs.cn/hls/e01482be-9a78-4c14-a76a-250f733fd993/index.m3u8
+#EXTINF:-1 tvg-id="石臼湖" tvg-name="石臼湖" tvg-logo="" group-title="南京景观",石臼湖
+https://nklive1.nbs.cn/hls/2a317dc5-f482-48ce-8bad-20a0b33926a3/index.m3u8
+#EXTINF:-1 tvg-id="南京眼" tvg-name="南京眼" tvg-logo="" group-title="南京景观",南京眼
+https://nklive2.nbs.cn/hls/2496cb32-fa2a-469b-bfd7-2d1991d671d5/index.m3u8
+#EXTINF:-1 tvg-id="五马渡" tvg-name="五马渡" tvg-logo="" group-title="南京景观",五马渡
+https://nklive1.nbs.cn/hls/019fe26e-5595-4330-a3be-df72d5e01e6b/index.m3u8
+#EXTINF:-1 tvg-id="石象路" tvg-name="石象路" tvg-logo="" group-title="南京景观",石象路
+https://yunlive.nbs.cn/live/mzb_sxl_1/playlist.m3u8
+#EXTINF:-1 tvg-id="鱼嘴" tvg-name="鱼嘴" tvg-logo="" group-title="南京景观",鱼嘴
+https://nklive2.nbs.cn/hls/509207c4-e2b1-43f0-b8f0-f04d0f584ed8/index.m3u8
+#EXTINF:-1 tvg-id="五四广场" tvg-name="五四广场" tvg-logo="" group-title="青岛景观",五四广场
+https://video10.qtv.com.cn/aqdwsgc2022/manifest.m3u8
+#EXTINF:-1 tvg-id="奥帆中心" tvg-name="奥帆中心" tvg-logo="" group-title="青岛景观",奥帆中心
+https://video10.qtv.com.cn/aqdafzx2022/manifest.m3u8
+#EXTINF:-1 tvg-id="快速路大润发方向" tvg-name="快速路大润发方向" tvg-logo="" group-title="青岛景观",快速路大润发方向
+https://video10.qtv.com.cn/sxt1/manifest.m3u8
+#EXTINF:-1 tvg-id="胶宁高架福州路口" tvg-name="胶宁高架福州路口" tvg-logo="" group-title="青岛景观",胶宁高架福州路口
+https://video10.qtv.com.cn/sxt3/manifest.m3u8
+#EXTINF:-1 tvg-id="胶宁高架银川西路口" tvg-name="胶宁高架银川西路口" tvg-logo="" group-title="青岛景观",胶宁高架银川西路口
+https://video10.qtv.com.cn/sxt2/manifest.m3u8
+#EXTINF:-1 tvg-id="陆家嘴" tvg-name="陆家嘴" tvg-logo="https://p.statickksmg.com/cont/2024/10/30/image_1730264005_A12DhS7z.jpg" group-title="上海景观",陆家嘴
+http://124.223.198.234:1905/proxy/kankanews-scenic-15989.m3u8
+#EXTINF:-1 tvg-id="外滩观光平台" tvg-name="外滩观光平台" tvg-logo="https://p.statickksmg.com/cont/2023/01/30/image_1675067159_V57MQG7Z.jpeg" group-title="上海景观",外滩观光平台
+http://124.223.198.234:1905/proxy/kankanews-scenic-13755.m3u8
+#EXTINF:-1 tvg-id="魔都眼景观" tvg-name="魔都眼景观" tvg-logo="https://p.statickksmg.com/cont/2025/04/21/image_1745230833_QZBzX9h0.png" group-title="上海景观",魔都眼景观
+http://124.223.198.234:1905/proxy/kankanews-scenic-12835.m3u8
+#EXTINF:-1 tvg-id="北外滩" tvg-name="北外滩" tvg-logo="https://p.statickksmg.com/cont/2024/12/31/image_1735639252_f3K5e5X0_w1280.png" group-title="上海景观",北外滩
+http://124.223.198.234:1905/proxy/kankanews-scenic-13973.m3u8
+#EXTINF:-1 tvg-id="外白渡桥" tvg-name="外白渡桥" tvg-logo="https://p.statickksmg.com/cont/2024/12/31/image_1735639230_SBBrjj2U_w1280.png" group-title="上海景观",外白渡桥
+http://124.223.198.234:1905/proxy/kankanews-scenic-13974.m3u8
+#EXTINF:-1 tvg-id="松江融媒慢直播" tvg-name="松江融媒慢直播" tvg-logo="https://media.sjmedia.net/live/default/image/2023/09/21/ddb41672d73d419880879e6d32f5cb1e.jpg" group-title="上海景观",松江融媒慢直播
+http://124.223.198.234:1905/relay/songjiang-slow-live.m3u8
+#EXTINF:-1 tvg-id="西藏｜甲岗拉姆雪山及县城湿地" tvg-name="西藏｜甲岗拉姆雪山及县城湿地" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2025/08/18/92b3ff3155bf0f269dc7ca8a0513bed7.jpg" group-title="央视景观",西藏｜甲岗拉姆雪山及县城湿地
+http://124.223.198.234:1905/proxy/livechina-ahhs01.m3u8
+#EXTINF:-1 tvg-id="甘肃｜漳县贵清山植物园" tvg-name="甘肃｜漳县贵清山植物园" tvg-logo="https://p1.img.cctvpic.com/scene/live/pic/2025/04/30/ca3c90b914631ade5c1a81cfc5b49fcf.jpg" group-title="央视景观",甘肃｜漳县贵清山植物园
+http://124.223.198.234:1905/proxy/livechina-lsdfgfl.m3u8
+#EXTINF:-1 tvg-id="黑龙江｜嘟噜河省级自然保护区视角1" tvg-name="黑龙江｜嘟噜河省级自然保护区视角1" tvg-logo="https://p3.img.cctvpic.com/scene/live/pic/2024/06/11/a7e846e9e12d9ef7b5d57e3854e8ec6c.jpg" group-title="央视景观",黑龙江｜嘟噜河省级自然保护区视角1
+http://124.223.198.234:1905/proxy/livechina-taishan03.m3u8
+#EXTINF:-1 tvg-id="黑龙江｜嘟噜河省级自然保护区视角2" tvg-name="黑龙江｜嘟噜河省级自然保护区视角2" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2026/05/11/a18b9996b3b94359c5ed378018ccb28b.jpg" group-title="央视景观",黑龙江｜嘟噜河省级自然保护区视角2
+http://124.223.198.234:1905/proxy/livechina-hkylxs05.m3u8
+#EXTINF:-1 tvg-id="河北｜金梦海湾" tvg-name="河北｜金梦海湾" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2025/03/26/710c31e2d0ffdb9c7d62653f206c58aa.jpg" group-title="央视景观",河北｜金梦海湾
+http://124.223.198.234:1905/proxy/livechina-zjwzblt.m3u8
+#EXTINF:-1 tvg-id="河北｜老龙头景区" tvg-name="河北｜老龙头景区" tvg-logo="https://p2.img.cctvpic.com/scene/live/pic/2025/03/26/f062502a0afd6175f6ac4ef9c1fab09a.jpg" group-title="央视景观",河北｜老龙头景区
+http://124.223.198.234:1905/proxy/livechina-zjwzbblh.m3u8
+#EXTINF:-1 tvg-id="河北｜南川老街" tvg-name="河北｜南川老街" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2025/03/25/5b593ec1a2e4a39af5fd16b885b45d09.jpg" group-title="央视景观",河北｜南川老街
+http://124.223.198.234:1905/proxy/livechina-lpsgmjng01.m3u8
+#EXTINF:-1 tvg-id="河北｜京娘湖 视角1" tvg-name="河北｜京娘湖 视角1" tvg-logo="https://p1.img.cctvpic.com/scene/live/pic/2025/03/20/cfcfb61c907fa1077e4092985c9615c7.jpg" group-title="央视景观",河北｜京娘湖 视角1
+http://124.223.198.234:1905/proxy/livechina-zjjsrsm.m3u8
+#EXTINF:-1 tvg-id="河北｜京娘湖 视角2" tvg-name="河北｜京娘湖 视角2" tvg-logo="https://p1.img.cctvpic.com/scene/live/pic/2025/03/20/231b822ac4a5c3c10b1b49010926839e.jpg" group-title="央视景观",河北｜京娘湖 视角2
+http://124.223.198.234:1905/proxy/livechina-xjtcdhsz.m3u8
+#EXTINF:-1 tvg-id="河北｜塞罕坝视角1" tvg-name="河北｜塞罕坝视角1" tvg-logo="https://p4.img.cctvpic.com/uploadimg/2025/03/12/1741744043350542.jpg" group-title="央视景观",河北｜塞罕坝视角1
+http://124.223.198.234:1905/proxy/livechina-hssxf.m3u8
+#EXTINF:-1 tvg-id="河北｜塞罕坝视角2" tvg-name="河北｜塞罕坝视角2" tvg-logo="https://p2.img.cctvpic.com/uploadimg/2025/03/12/1741744042997187.jpg" group-title="央视景观",河北｜塞罕坝视角2
+http://124.223.198.234:1905/proxy/livechina-gllj01.m3u8
+#EXTINF:-1 tvg-id="吉林｜朱雀云顶远眺" tvg-name="吉林｜朱雀云顶远眺" tvg-logo="https://p3.img.cctvpic.com/scene/live/pic/2025/01/08/1bcb106b032729c95ccb3dcba6652e73.jpg" group-title="央视景观",吉林｜朱雀云顶远眺
+http://124.223.198.234:1905/proxy/livechina-hsxksqj.m3u8
+#EXTINF:-1 tvg-id="吉林｜北山公园" tvg-name="吉林｜北山公园" tvg-logo="https://p4.img.cctvpic.com/scene/live/pic/2025/01/08/acca6b749e7238c6e049269246eca720.jpg" group-title="央视景观",吉林｜北山公园
+http://124.223.198.234:1905/proxy/livechina-hkylxs03.m3u8
+#EXTINF:-1 tvg-id="广东｜福田红树林" tvg-name="广东｜福田红树林" tvg-logo="https://p3.img.cctvpic.com/scene/live/pic/2024/12/04/ef2a14544e98ca5de879e3d83283a5b7.jpg" group-title="央视景观",广东｜福田红树林
+http://124.223.198.234:1905/proxy/livechina-djyqyl1.m3u8
+#EXTINF:-1 tvg-id="陕西｜乾陵景区" tvg-name="陕西｜乾陵景区" tvg-logo="https://p3.img.cctvpic.com/scene/live/pic/2024/09/11/c1b0436c655929bf1a7d590320a959df.jpg" group-title="央视景观",陕西｜乾陵景区
+http://124.223.198.234:1905/proxy/livechina-taishan02.m3u8
+#EXTINF:-1 tvg-id="西藏｜南迦巴瓦星空" tvg-name="西藏｜南迦巴瓦星空" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2024/07/30/c5f8343f5774e856c23fd1d28a75f183.jpg" group-title="央视景观",西藏｜南迦巴瓦星空
+http://124.223.198.234:1905/proxy/livechina-jhs05.m3u8
+#EXTINF:-1 tvg-id="湖南｜崀山八角寨" tvg-name="湖南｜崀山八角寨" tvg-logo="https://p2.img.cctvpic.com/scene/live/pic/2024/07/17/1aa480b19cc07424fe66c034a5e239c7.jpg" group-title="央视景观",湖南｜崀山八角寨
+http://124.223.198.234:1905/proxy/livechina-hkts02.m3u8
+#EXTINF:-1 tvg-id="河南｜红石峡" tvg-name="河南｜红石峡" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2024/06/06/0c3a37791a22a1a592c674afdf44abca.jpg" group-title="央视景观",河南｜红石峡
+http://124.223.198.234:1905/proxy/livechina-pts01.m3u8
+#EXTINF:-1 tvg-id="西藏｜岷山彩门民宿" tvg-name="西藏｜岷山彩门民宿" tvg-logo="https://p2.img.cctvpic.com/scene/live/pic/2024/03/19/feb2472707f2640e2259c1934e5f8679.jpg" group-title="央视景观",西藏｜岷山彩门民宿
+http://124.223.198.234:1905/proxy/livechina-hkylxs06.m3u8
+#EXTINF:-1 tvg-id="湖南｜田汉文化园" tvg-name="湖南｜田汉文化园" tvg-logo="https://p3.img.cctvpic.com/scene/live/pic/2024/02/04/275f9861faf24801d14e0b71a84b5384.jpg" group-title="央视景观",湖南｜田汉文化园
+http://124.223.198.234:1905/proxy/livechina-zsslstpt.m3u8
+#EXTINF:-1 tvg-id="重庆｜巫山长江画卷" tvg-name="重庆｜巫山长江画卷" tvg-logo="https://p4.img.cctvpic.com/photoworkspace/2022/09/22/2022092214285875577.jpg" group-title="央视景观",重庆｜巫山长江画卷
+http://124.223.198.234:1905/proxy/livechina-ljgcwglytylxs.m3u8
+#EXTINF:-1 tvg-id="浙江｜嵊泗县中心渔港" tvg-name="浙江｜嵊泗县中心渔港" tvg-logo="https://p3.img.cctvpic.com/photoworkspace/2024/01/12/2024011217273525626.jpg" group-title="央视景观",浙江｜嵊泗县中心渔港
+http://124.223.198.234:1905/proxy/livechina-emsyh.m3u8
+#EXTINF:-1 tvg-id="云南｜保山板桥镇青龙街" tvg-name="云南｜保山板桥镇青龙街" tvg-logo="https://p2.img.cctvpic.com/scene/live/pic/2024/01/03/b3a665d65211384538e8ed3b8779e1e4.jpg" group-title="央视景观",云南｜保山板桥镇青龙街
+http://124.223.198.234:1905/proxy/livechina-ylxs12.m3u8
+#EXTINF:-1 tvg-id="云南｜勐焕大金塔" tvg-name="云南｜勐焕大金塔" tvg-logo="https://p4.img.cctvpic.com/scene/live/pic/2024/01/03/348520e0de7227ca107d71213283e7d0.jpg" group-title="央视景观",云南｜勐焕大金塔
+http://124.223.198.234:1905/proxy/livechina-dhyyqsm.m3u8
+#EXTINF:-1 tvg-id="云南｜瓦窑镇瓦窑码头" tvg-name="云南｜瓦窑镇瓦窑码头" tvg-logo="https://p1.img.cctvpic.com/scene/live/pic/2024/01/03/bc133fe0783e242ff439a562b9c1e475.jpg" group-title="央视景观",云南｜瓦窑镇瓦窑码头
+http://124.223.198.234:1905/proxy/livechina-hsxhdxg.m3u8
+#EXTINF:-1 tvg-id="云南｜弥勒月亮小镇" tvg-name="云南｜弥勒月亮小镇" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2024/01/03/a5a18d3a421053350ed4fdba813e232d.jpg" group-title="央视景观",云南｜弥勒月亮小镇
+http://124.223.198.234:1905/proxy/livechina-hsyg.m3u8
+#EXTINF:-1 tvg-id="河南｜浚县古城景区北城门" tvg-name="河南｜浚县古城景区北城门" tvg-logo="https://p3.img.cctvpic.com/scene/live/pic/2023/12/29/8e6935b0396c77a944c95c900e946bc7.jpg" group-title="央视景观",河南｜浚县古城景区北城门
+http://124.223.198.234:1905/proxy/livechina-hlzycc.m3u8
+#EXTINF:-1 tvg-id="云南｜千年古寨曼丢" tvg-name="云南｜千年古寨曼丢" tvg-logo="https://p5.img.cctvpic.com/photoworkspace/2023/12/20/2023122015581249678.jpg" group-title="央视景观",云南｜千年古寨曼丢
+http://124.223.198.234:1905/proxy/livechina-fcw03.m3u8
+#EXTINF:-1 tvg-id="云南｜寻甸县城区" tvg-name="云南｜寻甸县城区" tvg-logo="https://p3.img.cctvpic.com/photoworkspace/2023/12/15/2023121516261376186.jpg" group-title="央视景观",云南｜寻甸县城区
+http://124.223.198.234:1905/proxy/livechina-mdjxxmhjyxj.m3u8
+#EXTINF:-1 tvg-id="云南｜景迈山" tvg-name="云南｜景迈山" tvg-logo="https://p2.img.cctvpic.com/photoworkspace/2023/12/15/2023121516171658372.jpg" group-title="央视景观",云南｜景迈山
+http://124.223.198.234:1905/proxy/livechina-tms05.m3u8
+#EXTINF:-1 tvg-id="云南｜樱花谷" tvg-name="云南｜樱花谷" tvg-logo="https://p2.img.cctvpic.com/photoworkspace/2023/12/14/2023121417050018292.jpg" group-title="央视景观",云南｜樱花谷
+http://124.223.198.234:1905/proxy/livechina-taishan01.m3u8
+#EXTINF:-1 tvg-id="云南｜云南驿茶马古道" tvg-name="云南｜云南驿茶马古道" tvg-logo="https://p4.img.cctvpic.com/photoworkspace/2023/12/01/2023120117424935630.jpg" group-title="央视景观",云南｜云南驿茶马古道
+http://124.223.198.234:1905/proxy/livechina-tyhjtys.m3u8
+#EXTINF:-1 tvg-id="重庆｜李子坝站" tvg-name="重庆｜李子坝站" tvg-logo="https://p1.img.cctvpic.com/photoworkspace/2021/01/05/2021010517313552306.jpg" group-title="央视景观",重庆｜李子坝站
+http://124.223.198.234:1905/proxy/livechina-ylh04.m3u8
+#EXTINF:-1 tvg-id="陕西｜阎良关山石川河风景区" tvg-name="陕西｜阎良关山石川河风景区" tvg-logo="https://p2.img.cctvpic.com/photoworkspace/2023/11/22/2023112213302942727.jpg" group-title="央视景观",陕西｜阎良关山石川河风景区
+http://124.223.198.234:1905/proxy/livechina-nss01.m3u8
+#EXTINF:-1 tvg-id="河南｜永城市日月湖景区" tvg-name="河南｜永城市日月湖景区" tvg-logo="https://p4.img.cctvpic.com/scene/live/pic/2023/11/17/a87697082b1e8bdcbee61f477de231bf.jpg" group-title="央视景观",河南｜永城市日月湖景区
+http://124.223.198.234:1905/proxy/livechina-hgsspzxdpb.m3u8
+#EXTINF:-1 tvg-id="河南｜鲁山县画眉谷景区" tvg-name="河南｜鲁山县画眉谷景区" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2023/11/17/c45144da7c5badf415240bbcc2ed5a6d.jpg" group-title="央视景观",河南｜鲁山县画眉谷景区
+http://124.223.198.234:1905/proxy/livechina-xjtcmys.m3u8
+#EXTINF:-1 tvg-id="河南｜浉河港镇文新茶村" tvg-name="河南｜浉河港镇文新茶村" tvg-logo="https://p3.img.cctvpic.com/photoworkspace/2023/10/26/2023102618064415014.jpg" group-title="央视景观",河南｜浉河港镇文新茶村
+http://124.223.198.234:1905/proxy/livechina-xjtcdgs.m3u8
+#EXTINF:-1 tvg-id="江苏｜江苏徐州之夜" tvg-name="江苏｜江苏徐州之夜" tvg-logo="https://p3.img.cctvpic.com/photoworkspace/2023/10/10/2023101015421068638.jpg" group-title="央视景观",江苏｜江苏徐州之夜
+http://124.223.198.234:1905/proxy/livechina-hspyt.m3u8
+#EXTINF:-1 tvg-id="云南｜云南红河建水双龙桥" tvg-name="云南｜云南红河建水双龙桥" tvg-logo="https://p5.img.cctvpic.com/photoworkspace/2021/09/06/2021090614453258886.jpg" group-title="央视景观",云南｜云南红河建水双龙桥
+http://124.223.198.234:1905/proxy/livechina-pshdxg01.m3u8
+#EXTINF:-1 tvg-id="山东｜艾山天文台" tvg-name="山东｜艾山天文台" tvg-logo="https://p1.img.cctvpic.com/scene/live/pic/2023/04/12/26d4243293b2b69c96d9c3e5e1e37560.jpg" group-title="央视景观",山东｜艾山天文台
+http://124.223.198.234:1905/proxy/livechina-jhs01.m3u8
+#EXTINF:-1 tvg-id="陕西｜陕西西安大雁塔" tvg-name="陕西｜陕西西安大雁塔" tvg-logo="https://p2.img.cctvpic.com/photoworkspace/2022/04/13/2022041316100824688.jpg" group-title="央视景观",陕西｜陕西西安大雁塔
+http://124.223.198.234:1905/proxy/livechina-hkylxs01.m3u8
+#EXTINF:-1 tvg-id="辽宁｜沈阳浑河桥" tvg-name="辽宁｜沈阳浑河桥" tvg-logo="https://p4.img.cctvpic.com/scene/live/pic/2023/04/04/d4a28366673e39acc6259fbb11b27a25.jpg" group-title="央视景观",辽宁｜沈阳浑河桥
+http://124.223.198.234:1905/proxy/livechina-ljgcdsc.m3u8
+#EXTINF:-1 tvg-id="重庆｜巫山长江大桥" tvg-name="重庆｜巫山长江大桥" tvg-logo="https://p1.img.cctvpic.com/scene/live/pic/2023/04/03/4bf41d783ed103dd1c2885beb4dd2720.jpg" group-title="央视景观",重庆｜巫山长江大桥
+http://124.223.198.234:1905/proxy/livechina-hswlf.m3u8
+#EXTINF:-1 tvg-id="河北｜河北承德金山岭长城" tvg-name="河北｜河北承德金山岭长城" tvg-logo="https://p4.img.cctvpic.com/scene/live/pic/2023/03/31/b87252e04c80a46836116c24c939bc40.png" group-title="央视景观",河北｜河北承德金山岭长城
+http://124.223.198.234:1905/proxy/livechina-hkts03.m3u8
+#EXTINF:-1 tvg-id="吉林｜松花江吉林市区段" tvg-name="吉林｜松花江吉林市区段" tvg-logo="https://p4.img.cctvpic.com/photoworkspace/2023/09/27/2023092711222477866.jpg" group-title="央视景观",吉林｜松花江吉林市区段
+http://124.223.198.234:1905/proxy/livechina-zh03.m3u8
+#EXTINF:-1 tvg-id="四川｜安顺廊桥" tvg-name="四川｜安顺廊桥" tvg-logo="https://p4.img.cctvpic.com/scene/live/pic/2023/03/28/6f92d4de2ab227d2fc31f02e0b8553ed.jpg" group-title="央视景观",四川｜安顺廊桥
+http://124.223.198.234:1905/proxy/livechina-zsslsjjfsd.m3u8
+#EXTINF:-1 tvg-id="北京｜古北水镇" tvg-name="北京｜古北水镇" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2023/03/27/c849531d2108af77aa290c5e8e587adf.jpg" group-title="央视景观",北京｜古北水镇
+http://124.223.198.234:1905/proxy/livechina-dlst03.m3u8
+#EXTINF:-1 tvg-id="青海｜仙米国家森林公园" tvg-name="青海｜仙米国家森林公园" tvg-logo="https://p4.img.cctvpic.com/scene/live/pic/2023/03/27/87dde59706b8a974b5f2797439546f56.jpg" group-title="央视景观",青海｜仙米国家森林公园
+http://124.223.198.234:1905/proxy/livechina-mdjxxdsb.m3u8
+#EXTINF:-1 tvg-id="黑龙江｜霁虹桥" tvg-name="黑龙江｜霁虹桥" tvg-logo="https://p2.img.cctvpic.com/scene/live/pic/2023/03/22/93d6a111b197d22dfe9ac7b86296a7d8.jpg" group-title="央视景观",黑龙江｜霁虹桥
+http://124.223.198.234:1905/proxy/livechina-hkts09.m3u8
+#EXTINF:-1 tvg-id="江苏｜无锡大剧院" tvg-name="江苏｜无锡大剧院" tvg-logo="https://p1.img.cctvpic.com/scene/live/pic/2023/03/17/6ed328853d39c5e1e91a899f26bd7e97.jpg" group-title="央视景观",江苏｜无锡大剧院
+http://124.223.198.234:1905/proxy/livechina-taishan05.m3u8
+#EXTINF:-1 tvg-id="江苏｜玄武湖景区" tvg-name="江苏｜玄武湖景区" tvg-logo="https://p5.img.cctvpic.com/scene/live/pic/2023/03/16/f960a73f007eefa6a64e810a6a625a5c.jpg" group-title="央视景观",江苏｜玄武湖景区
+http://124.223.198.234:1905/proxy/livechina-xwh01.m3u8
+#EXTINF:-1 tvg-id="福建｜武夷山玉女峰" tvg-name="福建｜武夷山玉女峰" tvg-logo="https://p1.img.cctvpic.com/scene/live/pic/2023/03/16/eb0f2e3c84802be6c0305b19d93b841f.jpg" group-title="央视景观",福建｜武夷山玉女峰
+http://124.223.198.234:1905/proxy/livechina-wysynf.m3u8
+#EXTINF:-1 tvg-id="浙江｜东极岛" tvg-name="浙江｜东极岛" tvg-logo="https://p3.img.cctvpic.com/scene/live/pic/2023/03/15/874f47f81f14d8f7693428b697067fc2.jpg" group-title="央视景观",浙江｜东极岛
+http://124.223.198.234:1905/proxy/livechina-djd01.m3u8
+#EXTINF:-1 tvg-id="安徽｜卧云峰" tvg-name="安徽｜卧云峰" tvg-logo="https://p3.img.cctvpic.com/photoworkspace/2021/01/18/2021011812383799914.jpg" group-title="央视景观",安徽｜卧云峰
+http://124.223.198.234:1905/proxy/livechina-wgw02.m3u8
+#EXTINF:-1 tvg-id="安徽｜飞来石" tvg-name="安徽｜飞来石" tvg-logo="https://p2.img.cctvpic.com/photoworkspace/2021/01/18/2021011812390748295.jpg" group-title="央视景观",安徽｜飞来石
+http://124.223.198.234:1905/proxy/livechina-hsptgy.m3u8
+#EXTINF:-1 tvg-id="安徽｜光明顶" tvg-name="安徽｜光明顶" tvg-logo="https://p3.img.cctvpic.com/photoworkspace/2021/01/18/2021011812391362607.jpg" group-title="央视景观",安徽｜光明顶
+http://124.223.198.234:1905/proxy/livechina-drs01.m3u8
+#EXTINF:-1 tvg-id="陕西｜西安钟楼" tvg-name="陕西｜西安钟楼" tvg-logo="https://p3.img.cctvpic.com/scene/live/pic/2023/01/06/ae957d703296bf827636875ab6722c6a.jpg" group-title="央视景观",陕西｜西安钟楼
+http://124.223.198.234:1905/proxy/livechina-blg03.m3u8
+#EXTINF:-1 tvg-id="陕西银龄频道" tvg-name="陕西银龄频道" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/191/202508051746_1754371397446_H32_1080.webp" group-title="陕西",陕西银龄频道
+http://124.223.198.234:1905/956909362
+#EXTINF:-1 tvg-id="陕西都市青春频道" tvg-name="陕西都市青春频道" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/190/202508051746_1754371284700_H32_1080.webp" group-title="陕西",陕西都市青春频道
+http://124.223.198.234:1905/956909358
+#EXTINF:-1 tvg-id="陕西秦腔频道" tvg-name="陕西秦腔频道" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/188/202508051741_1754370560985_H32_1080.webp" group-title="陕西",陕西秦腔频道
+http://124.223.198.234:1905/956909303
+#EXTINF:-1 tvg-id="陕西新闻资讯频道" tvg-name="陕西新闻资讯频道" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/187/202512011439_1764571160925_H32_1080.webp" group-title="陕西",陕西新闻资讯频道
+http://124.223.198.234:1905/956909289
+#EXTINF:-1 tvg-id="财富天下" tvg-name="财富天下" tvg-logo="http://wapx.cmvideo.cn:8080/publish/poms/v1/image/5910/022/193/202508061552_1754385779498_H32_1080.webp" group-title="江苏",财富天下
+http://124.223.198.234:1905/956923159
+#EXTINF:-1 tvg-id="江苏卫视" tvg-name="江苏卫视" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121516401705043800994_639_b_40x34.png" group-title="江苏",江苏卫视
+http://124.223.198.234:1905/proxy/jstv-670.m3u8
+#EXTINF:-1 tvg-id="江苏卫视" tvg-name="江苏卫视" tvg-logo="https://images.jstv.com/images/2024/09/20/202409202305231726844723412_157_b_398x328.png" group-title="江苏",江苏卫视4K
+http://124.223.198.234:1905/proxy/jstv-676.m3u8
+#EXTINF:-1 tvg-id="江苏城市" tvg-name="江苏城市" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121516551705043815640_894_b_40x34.png" group-title="江苏",江苏城市
+http://124.223.198.234:1905/proxy/jstv-669.m3u8
+#EXTINF:-1 tvg-id="江苏综艺" tvg-name="江苏综艺" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121517071705043827659_264_b_40x34.png" group-title="江苏",江苏综艺
+http://124.223.198.234:1905/proxy/jstv-663.m3u8
+#EXTINF:-1 tvg-id="江苏影视" tvg-name="江苏影视" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121517241705043844403_956_b_40x34.png" group-title="江苏",江苏影视
+http://124.223.198.234:1905/proxy/jstv-664.m3u8
+#EXTINF:-1 tvg-id="江苏新闻" tvg-name="江苏新闻" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121517351705043855024_367_b_40x34.png" group-title="江苏",江苏新闻
+http://124.223.198.234:1905/proxy/jstv-668.m3u8
+#EXTINF:-1 tvg-id="江苏教育" tvg-name="江苏教育" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121519131705043953879_401_b_40x34.png" group-title="江苏",江苏教育
+http://124.223.198.234:1905/proxy/jstv-666.m3u8
+#EXTINF:-1 tvg-id="江苏体育休闲" tvg-name="江苏体育休闲" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121518151705043895007_268_b_40x34.png" group-title="江苏",江苏体育休闲
+http://124.223.198.234:1905/proxy/jstv-665.m3u8
+#EXTINF:-1 tvg-id="优漫卡通" tvg-name="优漫卡通" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121518251705043905628_960_b_40x34.png" group-title="江苏",优漫卡通
+http://124.223.198.234:1905/proxy/jstv-667.m3u8
+#EXTINF:-1 tvg-id="江苏国际" tvg-name="江苏国际" tvg-logo="https://images.jstv.com/images/2024/01/12/202401121518361705043916952_462_b_40x34.png" group-title="江苏",江苏国际
+http://124.223.198.234:1905/proxy/jstv-671.m3u8
+#EXTINF:-1 tvg-id="凤凰资讯" tvg-name="凤凰资讯" tvg-logo="https://q1.fengshows.com/a/2021_22/79dcc3a9da358a3.png" catchup="none" group-title="香港",凤凰资讯
+http://124.223.198.234:1905/fengshows-info.flv
+#EXTINF:-1 tvg-id="凤凰中文" tvg-name="凤凰中文" tvg-logo="https://q1.fengshows.com/a/2021_22/ede3d9e09be28e5.png" catchup="none" group-title="香港",凤凰中文
+http://124.223.198.234:1905/fengshows-chinese.flv
+#EXTINF:-1 tvg-id="凤凰香港" tvg-name="凤凰香港" tvg-logo="https://q1.fengshows.com/a/2021_23/325d941090bee17.png" catchup="none" group-title="香港",凤凰香港
+http://124.223.198.234:1905/fengshows-hongkong.flv
+#EXTINF:-1 tvg-id="香港卫视" tvg-name="香港卫视" tvg-logo="https://hkstv.tv/images/logos/hks-logo-red.png" catchup="none" group-title="香港",香港卫视
+http://124.223.198.234:1905/relay/hkstv-live.m3u8
+#EXTINF:-1 tvg-id="凤凰中文" tvg-name="凤凰中文" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%87%A4%E5%87%B0%E4%B8%AD%E6%96%87.png" group-title="香港",凤凰中文
+http://zmgd.zyrnet.com:8888/hls/110/index.m3u8
+#EXTINF:-1 tvg-id="凤凰资讯" tvg-name="凤凰资讯" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%87%A4%E5%87%B0%E8%B5%84%E8%AE%AF.png" group-title="香港",凤凰资讯
+http://zmgd.zyrnet.com:8888/hls/109/index.m3u8
+#EXTINF:-1 tvg-id="凤凰香港" tvg-name="凤凰香港" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%87%A4%E5%87%B0%E9%A6%99%E6%B8%AF.png" group-title="香港",凤凰香港
+https://cdn.qd.je/163189/fhhk
+#EXTINF:-1 tvg-id="翡翠台" tvg-name="翡翠台" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E7%BF%A1%E7%BF%A0.png" group-title="香港",翡翠台
+https://cdn3.indevs.in/stream/tvb/fct/
+#EXTINF:-1 tvg-id="耀才财经" tvg-name="耀才财经" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%80%80%E6%89%8D%E8%B4%A2%E7%BB%8F.png" group-title="香港",耀才财经
+https://v3.mediacast.hk/webcast/bshdlive-pc/playlist.m3u8
+#EXTINF:-1 tvg-id="港台电视31" tvg-name="港台电视31" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B8%AF%E5%8F%B0%E7%94%B5%E8%A7%8631.png" group-title="香港",港台电视31
+https://rthktv31-live.akamaized.net/hls/live/2036818/RTHKTV31/master.m3u8
+#EXTINF:-1 tvg-id="大爱一台" tvg-name="大爱一台" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%A4%A7%E7%88%B1%E4%B8%80.png" catchup="none" group-title="台湾",大爱一台
+http://124.223.198.234:1905/proxy/daai-tv1.m3u8
+#EXTINF:-1 tvg-id="大爱二台" tvg-name="大爱二台" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%A4%A7%E7%88%B1%E4%BA%8C.png" catchup="none" group-title="台湾",大爱二台
+http://124.223.198.234:1905/proxy/daai-tv2.m3u8
+#EXTINF:-1 tvg-id="GOODTV" tvg-name="GOODTV" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/GOODTV.png" catchup="none" group-title="台湾",GOODTV
+http://124.223.198.234:1905/proxy/goodtv-main.m3u8
+#EXTINF:-1 tvg-id="GOODTV2" tvg-name="GOODTV2" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/GOODTV2.png" catchup="none" group-title="台湾",GOODTV2
+http://124.223.198.234:1905/proxy/goodtv-truth.m3u8
+#EXTINF:-1 tvg-id="公视高清" tvg-name="公视高清" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%85%AC%E8%A7%86.png" group-title="台湾",公视高清
+http://211.72.174.95:8116/0.ts
+#EXTINF:-1 tvg-id="民视高清" tvg-name="民视高清" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B0%91%E8%A7%86.png" group-title="台湾",民视高清
+http://211.72.174.95:8115/0.ts
+#EXTINF:-1 tvg-id="华视高清" tvg-name="华视高清" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%8D%8E%E8%A7%86.png" group-title="台湾",华视高清
+http://220.135.241.47:8317/0.ts
+#EXTINF:-1 tvg-id="台视高清" tvg-name="台视高清" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%8F%B0%E8%A7%86.png" group-title="台湾",台视高清
+http://211.72.174.95:8112/0.ts
+#EXTINF:-1 tvg-id="TVBS亚洲" tvg-name="TVBS亚洲" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/TVBS%E4%BA%9A%E6%B4%B2.png" group-title="台湾",TVBS亚洲
+http://38.64.72.148/hls/modn/list/4005/playlist.m3u8
+#EXTINF:-1 tvg-id="大立电视台" tvg-name="大立电视台" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%A4%A7%E7%AB%8B%E7%94%B5%E8%A7%86.png" group-title="台湾",大立电视台
+http://www.dalitv.com.tw:4568/live/dali/index.m3u8
+#EXTINF:-1 tvg-id="安徽卫视" tvg-name="安徽卫视" tvg-logo="https://image.ahsx.ahtv.cn/0/771d57f88da621c541053ca5be56cd7a/2024/11/14/9f1ef24154a949c79bcf29965e4b6f98.jpg" catchup="none" group-title="安徽",安徽卫视
+http://124.223.198.234:1905/proxy/anhui-ahwssx.m3u8
+#EXTINF:-1 tvg-id="安徽经济生活" tvg-name="安徽经济生活" tvg-logo="https://image.ahsx.ahtv.cn/0/771d57f88da621c541053ca5be56cd7a/2023/12/27/3d5744f424364079b3ad3e3c4cabccf5.png" catchup="none" group-title="安徽",安徽经济生活
+http://124.223.198.234:1905/proxy/anhui-jjshtv.m3u8
+#EXTINF:-1 tvg-id="安徽影视" tvg-name="安徽影视" tvg-logo="https://image.ahsx.ahtv.cn/0/771d57f88da621c541053ca5be56cd7a/2023/12/27/1f29ff31c44d4dd7b3e2e72af2534380.png" catchup="none" group-title="安徽",安徽影视
+http://124.223.198.234:1905/proxy/anhui-ystv.m3u8
+#EXTINF:-1 tvg-id="安徽公共" tvg-name="安徽公共" tvg-logo="https://image.ahsx.ahtv.cn/0/771d57f88da621c541053ca5be56cd7a/2023/12/27/55025591656d4a079c8b9d0c18324830.png" catchup="none" group-title="安徽",安徽公共
+http://124.223.198.234:1905/proxy/anhui-ggtv.m3u8
+#EXTINF:-1 tvg-id="安徽农业科教" tvg-name="安徽农业科教" tvg-logo="https://image.ahsx.ahtv.cn/0/771d57f88da621c541053ca5be56cd7a/2023/12/27/294acfe672f246c782a412da98f1d044.png" catchup="none" group-title="安徽",安徽农业科教
+http://124.223.198.234:1905/proxy/anhui-nykjtv.m3u8
+#EXTINF:-1 tvg-id="安徽综艺体育" tvg-name="安徽综艺体育" tvg-logo="https://image.ahsx.ahtv.cn/0/771d57f88da621c541053ca5be56cd7a/2023/12/27/05f013ea51614c88a95140df787d351f.png" catchup="none" group-title="安徽",安徽综艺体育
+http://124.223.198.234:1905/proxy/anhui-zytytv.m3u8
+#EXTINF:-1 tvg-id="安徽国际" tvg-name="安徽国际" tvg-logo="https://image.ahsx.ahtv.cn/0/771d57f88da621c541053ca5be56cd7a/2023/12/27/4412c09c5ba64c7e8a251664e1c7ca79.png" catchup="none" group-title="安徽",安徽国际
+http://124.223.198.234:1905/proxy/anhui-gjtv.m3u8
+#EXTINF:-1 tvg-id="辽宁影视剧" tvg-name="辽宁影视剧" tvg-logo="https://zbhk-new.lnyun.com.cn/www/bdrm/images/202512/860608486524851304.jpg" group-title="辽宁",辽宁影视剧
+http://124.223.198.234:1905/proxy/beidou-liaoning-918510749a0f319ec12ff695b1c95230.m3u8
+#EXTINF:-1 tvg-id="辽宁生活" tvg-name="辽宁生活" tvg-logo="https://zbhk-new.lnyun.com.cn/www/bdrm/images/202512/860609644773512754.jpg" group-title="辽宁",辽宁生活
+http://124.223.198.234:1905/proxy/beidou-liaoning-078ce87dcf5384d51e4655cb962fda18.m3u8
+#EXTINF:-1 tvg-id="辽宁北方" tvg-name="辽宁北方" tvg-logo="https://zbhk-new.lnyun.com.cn/www/bdrm/images/202512/860609541505553970.jpg" group-title="辽宁",辽宁北方
+http://124.223.198.234:1905/proxy/beidou-liaoning-8e95535378bd3e5f7494bc23ab1cb117.m3u8
+#EXTINF:-1 tvg-id="家庭理财" tvg-name="家庭理财" tvg-logo="https://zbhk-new.lnyun.com.cn/www/bdrm/images/202512/860609989943760434.jpg" group-title="辽宁",家庭理财
+http://124.223.198.234:1905/proxy/beidou-liaoning-7e29bde4f41ca08642b7fc3ce4eb1ae4.m3u8
+#EXTINF:-1 tvg-id="沈阳新闻综合" tvg-name="沈阳新闻综合" tvg-logo="https://zbhk-new.lnyun.com.cn/www/sygbdst/images/202603/892032642633962440.jpg" group-title="辽宁",沈阳新闻综合
+http://124.223.198.234:1905/proxy/beidou-shenyang-d447fcc472f14c7f14872d4e26b12d8f.m3u8
+#EXTINF:-1 tvg-id="沈阳经济" tvg-name="沈阳经济" tvg-logo="https://zbhk-new.lnyun.com.cn/www/sygbdst/images/202603/892032673248187336.jpg" group-title="辽宁",沈阳经济
+http://124.223.198.234:1905/proxy/beidou-shenyang-eaecc3f39a6e94f2ac6197c229b4cd6b.m3u8
+#EXTINF:-1 tvg-id="沈阳公共" tvg-name="沈阳公共" tvg-logo="https://zbhk-new.lnyun.com.cn/www/sygbdst/images/202603/892032704336368584.jpg" group-title="辽宁",沈阳公共
+http://124.223.198.234:1905/proxy/beidou-shenyang-acb1a5713531ac7feb7836b1b4db442c.m3u8
+#EXTINF:-1 tvg-id="大连新闻综合" tvg-name="大连新闻综合" tvg-logo="https://nginx-dlrm.dlrm.cn/dlrm/site1/resource/tv/dlrm/202512/11/5d3445df-bf43-44ae-85cf-ead0c94fa463.jpg" group-title="辽宁",大连新闻综合
+http://124.223.198.234:1905/proxy/dalian-7.m3u8
+#EXTINF:-1 tvg-id="大连生活" tvg-name="大连生活" tvg-logo="https://nginx-dlrm.dlrm.cn/dlrm/site1/resource/tv/dlrm/202512/11/9d83b812-e3ad-463b-bc37-2a52f024f2d0.jpg" group-title="辽宁",大连生活
+http://124.223.198.234:1905/proxy/dalian-8.m3u8
+#EXTINF:-1 tvg-id="大连文体" tvg-name="大连文体" tvg-logo="https://nginx-dlrm.dlrm.cn/dlrm/site1/resource/tv/dlrm/202512/11/28a54f94-2d34-4a46-be27-28b125b17760.jpg" group-title="辽宁",大连文体
+http://124.223.198.234:1905/proxy/dalian-9.m3u8
+#EXTINF:-1 tvg-id="CQTV新闻" tvg-name="CQTV新闻" tvg-logo="" catchup="none" group-title="重庆",CQTV新闻
+http://124.223.198.234:1905/proxy/chongqing-6.m3u8
+#EXTINF:-1 tvg-id="正直播｜“湾区升明月”2026大湾区电影音乐晚会" tvg-name="正直播｜“湾区升明月”2026大湾区电影音乐晚会" tvg-logo="https://kscgc.scgchc.com/live/image/2026/09/20/1789876932540_zikjAQ4n.png" catchup="none" group-title="四川",正直播｜“湾区升明月”2026大湾区电影音乐晚会
+http://124.223.198.234:1905/proxy/sichuan-live-2101522440571006977.m3u8
+#EXTINF:-1 tvg-id="甘肃卫视" tvg-name="甘肃卫视" tvg-logo="https://jiangsu-10.zos.ctyun.cn/gansu/xLrpDFBk%E5%8F%B0%E6%A0%87logo%201.png" catchup="none" group-title="甘肃",甘肃卫视
+http://124.223.198.234:1905/relay/gansu-1.m3u8
+#EXTINF:-1 tvg-id="甘肃文化影视" tvg-name="甘肃文化影视" tvg-logo="https://jiangsu-10.zos.ctyun.cn/gansu/CrmDikeF%E5%8F%B0%E6%A0%87logo%201.png" catchup="none" group-title="甘肃",甘肃文化影视
+http://124.223.198.234:1905/relay/gansu-2.m3u8
+#EXTINF:-1 tvg-id="甘肃移动电视" tvg-name="甘肃移动电视" tvg-logo="https://jiangsu-10.zos.ctyun.cn/gansu/JkJhceTS%E5%8F%B0%E6%A0%87logo%201.png" catchup="none" group-title="甘肃",甘肃移动电视
+http://124.223.198.234:1905/relay/gansu-3.m3u8
+#EXTINF:-1 tvg-id="甘肃少儿" tvg-name="甘肃少儿" tvg-logo="https://jiangsu-10.zos.ctyun.cn/gansu/54miXK6U%E5%8F%B0%E6%A0%87logo%201.png" catchup="none" group-title="甘肃",甘肃少儿
+http://124.223.198.234:1905/relay/gansu-4.m3u8
+#EXTINF:-1 tvg-id="甘肃科教" tvg-name="甘肃科教" tvg-logo="https://jiangsu-10.zos.ctyun.cn/gansu/Ed2uoe2E%E5%8F%B0%E6%A0%87logo%201.png" catchup="none" group-title="甘肃",甘肃科教
+http://124.223.198.234:1905/relay/gansu-5.m3u8
+#EXTINF:-1 tvg-id="甘肃公共应急" tvg-name="甘肃公共应急" tvg-logo="https://jiangsu-10.zos.ctyun.cn/gansu/BQA3i9B4%E5%8F%B0%E6%A0%87logo%201.png" catchup="none" group-title="甘肃",甘肃公共应急
+http://124.223.198.234:1905/relay/gansu-6.m3u8
+#EXTINF:-1 tvg-id="广东卫视" tvg-name="广东卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E5%8D%AB%E8%A7%86.png" group-title="广东",广东卫视
+http://124.223.198.234:1905/relay/gdtv-43.m3u8
+#EXTINF:-1 tvg-id="广东珠江" tvg-name="广东珠江" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E7%8F%A0%E6%B1%9F.png" group-title="广东",广东珠江
+http://124.223.198.234:1905/relay/gdtv-44.m3u8
+#EXTINF:-1 tvg-id="广东新闻" tvg-name="广东新闻" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E6%96%B0%E9%97%BB.png" group-title="广东",广东新闻
+http://124.223.198.234:1905/relay/gdtv-45.m3u8
+#EXTINF:-1 tvg-id="广东民生" tvg-name="广东民生" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E6%B0%91%E7%94%9F.png" group-title="广东",广东民生
+http://124.223.198.234:1905/relay/gdtv-48.m3u8
+#EXTINF:-1 tvg-id="广东体育" tvg-name="广东体育" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E4%BD%93%E8%82%B2.png" group-title="广东",广东体育
+http://124.223.198.234:1905/relay/gdtv-47.m3u8
+#EXTINF:-1 tvg-id="大湾区卫视" tvg-name="大湾区卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%A4%A7%E6%B9%BE%E5%8C%BA%E5%8D%AB%E8%A7%86.png" group-title="广东",大湾区卫视
+http://124.223.198.234:1905/relay/gdtv-51.m3u8
+#EXTINF:-1 tvg-id="大湾区卫视（海外版）" tvg-name="大湾区卫视（海外版）" tvg-logo="" group-title="广东",大湾区卫视（海外版）
+http://124.223.198.234:1905/relay/gdtv-46.m3u8
+#EXTINF:-1 tvg-id="广东影视" tvg-name="广东影视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E5%BD%B1%E8%A7%86.png" group-title="广东",广东影视
+http://124.223.198.234:1905/relay/gdtv-53.m3u8
+#EXTINF:-1 tvg-id="广东4K超高清" tvg-name="广东4K超高清" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C4K%E8%B6%85%E9%AB%98%E6%B8%85.png" group-title="广东",广东4K超高清
+http://124.223.198.234:1905/relay/gdtv-16.m3u8
+#EXTINF:-1 tvg-id="广东少儿" tvg-name="广东少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E5%B0%91%E5%84%BF.png" group-title="广东",广东少儿
+http://124.223.198.234:1905/relay/gdtv-54.m3u8
+#EXTINF:-1 tvg-id="嘉佳卡通" tvg-name="嘉佳卡通" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%98%89%E4%BD%B3%E5%8D%A1%E9%80%9A.png" group-title="广东",嘉佳卡通
+http://124.223.198.234:1905/relay/gdtv-66.m3u8
+#EXTINF:-1 tvg-id="岭南戏曲" tvg-name="岭南戏曲" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B2%AD%E5%8D%97%E6%88%8F%E6%9B%B2.png" group-title="广东",岭南戏曲
+http://124.223.198.234:1905/relay/gdtv-15.m3u8
+#EXTINF:-1 tvg-id="广东4K超高清" tvg-name="广东4K超高清" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%B9%BF%E4%B8%9C%E7%A7%BB%E5%8A%A8.png" group-title="广东",广东移动
+http://124.223.198.234:1905/relay/gdtv-74.m3u8
+#EXTINF:-1 tvg-id="广东台经典剧" tvg-name="广东台经典剧" tvg-logo="" group-title="广东",广东台经典剧
+http://124.223.198.234:1905/relay/gdtv-100.m3u8
+#EXTINF:-1 tvg-id="广东纪录片" tvg-name="广东纪录片" tvg-logo="" group-title="广东",广东纪录片
+http://124.223.198.234:1905/relay/gdtv-94.m3u8
+#EXTINF:-1 tvg-id="广东健康" tvg-name="广东健康" tvg-logo="" group-title="广东",广东健康
+http://124.223.198.234:1905/relay/gdtv-99.m3u8
+#EXTINF:-1 tvg-id="GRTN生活" tvg-name="GRTN生活" tvg-logo="" group-title="广东",GRTN生活
+http://124.223.198.234:1905/relay/gdtv-102.m3u8
+#EXTINF:-1 tvg-id="深圳卫视" tvg-name="深圳卫视" tvg-logo="https://www.sztv.com.cn/ysz/upload/Image/mrtp/2023/09/26/sz.jpg" group-title="广东",深圳卫视4K
+http://124.223.198.234:1905/proxy/sztv-24725.m3u8
+#EXTINF:-1 tvg-id="深圳卫视" tvg-name="深圳卫视" tvg-logo="https://www.sztv.com.cn/ysz/upload/HttpImage/mrtpsc/2024/09/13/dac4acc4a6124cac80e0957d0ca8cd52.jpg" group-title="广东",深圳卫视
+http://124.223.198.234:1905/proxy/sztv-7867.m3u8
+#EXTINF:-1 tvg-id="深圳都市" tvg-name="深圳都市" tvg-logo="https://www.sztv.com.cn/ysz/upload/Image/mrtp/2017/09/26/0d311f7ed1bd40daa4c4e8d1fa16bedc.png" group-title="广东",深圳都市
+http://124.223.198.234:1905/proxy/sztv-7868.m3u8
+#EXTINF:-1 tvg-id="深圳电视剧" tvg-name="深圳电视剧" tvg-logo="https://www.sztv.com.cn/ysz/upload/Image/mrtp/2017/09/26/2dacd286cac3477398f2ae8661584c96.png" group-title="广东",深圳电视剧
+http://124.223.198.234:1905/proxy/sztv-7880.m3u8
+#EXTINF:-1 tvg-id="深圳少儿" tvg-name="深圳少儿" tvg-logo="https://www.sztv.com.cn/ysz/upload/Image/mrtp/2017/10/04/d7ee5b69fbf24f0b956318a7ab88c14a.png" group-title="广东",深圳少儿
+http://124.223.198.234:1905/proxy/sztv-7881.m3u8
+#EXTINF:-1 tvg-id="深圳移动电视" tvg-name="深圳移动电视" tvg-logo="https://www.sztv.com.cn/ysz/upload/Image/mrtp/2019/04/02/7952bd1a7a8141f5b193dffaa6a04ab1.jpg" group-title="广东",深圳移动电视
+http://124.223.198.234:1905/proxy/sztv-7869.m3u8
+#EXTINF:-1 tvg-id="深圳国际" tvg-name="深圳国际" tvg-logo="https://www.sztv.com.cn/ysz/upload/Image/mrtp/2017/09/26/a26bb1d7a58245aab2b0ae8a45c0d13a.png" group-title="广东",深圳国际
+http://124.223.198.234:1905/proxy/sztv-7944.m3u8
+#EXTINF:-1 tvg-id="贵州卫视" tvg-name="贵州卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="贵州",贵州卫视
+http://124.223.198.234:1905/proxy/gzstv-satellite.m3u8
+#EXTINF:-1 tvg-id="贵州公共" tvg-name="贵州公共" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E5%85%AC%E5%85%B1.png" catchup="none" group-title="贵州",贵州公共
+http://124.223.198.234:1905/proxy/gzstv-public.m3u8
+#EXTINF:-1 tvg-id="贵州影视文艺" tvg-name="贵州影视文艺" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E5%BD%B1%E8%A7%86%E6%96%87%E8%89%BA.png" catchup="none" group-title="贵州",贵州影视文艺
+http://124.223.198.234:1905/proxy/gzstv-film-arts.m3u8
+#EXTINF:-1 tvg-id="贵州大众生活" tvg-name="贵州大众生活" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E5%A4%A7%E4%BC%97%E7%94%9F%E6%B4%BB.png" catchup="none" group-title="贵州",贵州大众生活
+http://124.223.198.234:1905/proxy/gzstv-life.m3u8
+#EXTINF:-1 tvg-id="贵州生态乡村" tvg-name="贵州生态乡村" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E7%94%9F%E6%80%81%E4%B9%A1%E6%9D%91.png" catchup="none" group-title="贵州",贵州生态乡村
+http://124.223.198.234:1905/proxy/gzstv-eco-rural.m3u8
+#EXTINF:-1 tvg-id="贵州科教健康" tvg-name="贵州科教健康" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E7%A7%91%E6%95%99%E5%81%A5%E5%BA%B7.png" catchup="none" group-title="贵州",贵州科教健康
+http://124.223.198.234:1905/proxy/gzstv-science-health.m3u8
+#EXTINF:-1 tvg-id="贵州经济" tvg-name="贵州经济" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E7%BB%8F%E6%B5%8E.png" catchup="none" group-title="贵州",贵州经济
+http://124.223.198.234:1905/proxy/gzstv-economy.m3u8
+#EXTINF:-1 tvg-id="贵州移动电视" tvg-name="贵州移动电视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B4%B5%E5%B7%9E%E7%A7%BB%E5%8A%A8%E7%94%B5%E8%A7%86.png" catchup="none" group-title="贵州",贵州移动电视
+http://124.223.198.234:1905/proxy/gzstv-mobile.m3u8
+#EXTINF:-1 tvg-id="广西卫视" tvg-name="广西卫视" tvg-logo="https://picture.gxtv.cn/gxtvImg/2022/6/28//87cd047308ba4dd6abb56957e7f890ae.png" group-title="广西",广西卫视
+http://124.223.198.234:1905/proxy/gxtv-gxws.m3u8
+#EXTINF:-1 tvg-id="广西综艺旅游" tvg-name="广西综艺旅游" tvg-logo="https://picture.gxtv.cn/gxtvImg/2022/6/28//baf5883b0c3f4d008a0eb959de1d698a.png" group-title="广西",广西综艺旅游
+http://124.223.198.234:1905/proxy/gxtv-zyly.m3u8
+#EXTINF:-1 tvg-id="广西都市" tvg-name="广西都市" tvg-logo="https://picture.gxtv.cn/gxtvImg/2022/6/28//8d2361268e264e178f76bc1d42bca6e2.png" group-title="广西",广西都市
+http://124.223.198.234:1905/proxy/gxtv-ds.m3u8
+#EXTINF:-1 tvg-id="广西影视" tvg-name="广西影视" tvg-logo="https://picture.gxtv.cn/gxtvImg/2022/6/28//3ba6ee90a9bf4626a37e12c5345fb963.png" group-title="广西",广西影视
+http://124.223.198.234:1905/proxy/gxtv-ys.m3u8
+#EXTINF:-1 tvg-id="广西新闻" tvg-name="广西新闻" tvg-logo="https://picture.gxtv.cn/gxtvImg/2022/6/28//fa4603c252be4cfe8ee60ac1f345f7ce.png" group-title="广西",广西新闻
+http://124.223.198.234:1905/proxy/gxtv-xw.m3u8
+#EXTINF:-1 tvg-id="广西国际" tvg-name="广西国际" tvg-logo="https://picture.gxtv.cn/gxtvImg/2022/6/28//1bc6f775a4fa469cb19bddbe33028a7b.png" group-title="广西",广西国际
+http://124.223.198.234:1905/proxy/gxtv-gj.m3u8
+#EXTINF:-1 tvg-id="广西移动" tvg-name="广西移动" tvg-logo="https://picture.gxtv.cn/gxtvImg/2022/6/28//f11ba1142b7647158e14b21b6d362fcb.png" group-title="广西",广西移动
+http://124.223.198.234:1905/proxy/gxtv-yd.m3u8
+#EXTINF:-1 tvg-id="福建综合" tvg-name="福建综合" tvg-logo="https://fyfile.fjtv.net/file/storage1-cloudlivemanage/cloudlivemanage/2024/468/3363c3e049251201.png" group-title="福建",福建综合
+http://124.223.198.234:1905/relay/fjtv-province-665248990102917120.m3u8
+#EXTINF:-1 tvg-id="东南卫视" tvg-name="东南卫视" tvg-logo="https://fyfile.fjtv.net/file/storage1-cloudlivemanage/cloudlivemanage/2024/468/5c0e71b56c10085b.png" group-title="福建",东南卫视
+http://124.223.198.234:1905/relay/fjtv-province-665248966136664064.m3u8
+#EXTINF:-1 tvg-id="福建新闻" tvg-name="福建新闻" tvg-logo="https://fyfile.fjtv.net/file/storage1-cloudlivemanage/cloudlivemanage/2024/468/a8ba93a63f73bd96.png" group-title="福建",福建新闻
+http://124.223.198.234:1905/relay/fjtv-province-665248914378952704.m3u8
+#EXTINF:-1 tvg-id="福建文旅体育" tvg-name="福建文旅体育" tvg-logo="https://fyfile.fjtv.net/file/storage1-cloudlivemanage/cloudlivemanage/2026/468/a506ae5283b09312.png" group-title="福建",福建文旅体育
+http://124.223.198.234:1905/relay/fjtv-province-665248752898248704.m3u8
+#EXTINF:-1 tvg-id="福建少儿" tvg-name="福建少儿" tvg-logo="https://fyfile.fjtv.net/file/storage1-cloudlivemanage/cloudlivemanage/2024/468/e04ccb9cd4982251.png" group-title="福建",福建少儿
+http://124.223.198.234:1905/relay/fjtv-province-665248553475870720.m3u8
+#EXTINF:-1 tvg-id="海峡卫视" tvg-name="海峡卫视" tvg-logo="https://fyfile.fjtv.net/file/storage1-cloudlivemanage/cloudlivemanage/2024/468/15411d7dabac026f.png" group-title="福建",海峡卫视
+http://124.223.198.234:1905/relay/fjtv-province-665248523855695872.m3u8
+#EXTINF:-1 tvg-id="厦视一套" tvg-name="厦视一套" tvg-logo="https://img1.kxm.xmtv.cn/20241125301a41462fb9d55f806ad8dabd6d9738.png" group-title="福建",厦视一套
+http://124.223.198.234:1905/proxy/fjtv-xiamen-16.m3u8
+#EXTINF:-1 tvg-id="厦视二套" tvg-name="厦视二套" tvg-logo="https://img1.kxm.xmtv.cn/202411258ffd8077d64453e8532b966fbc6ab359.png" group-title="福建",厦视二套
+http://124.223.198.234:1905/proxy/fjtv-xiamen-17.m3u8
+#EXTINF:-1 tvg-id="厦视三套" tvg-name="厦视三套" tvg-logo="https://img1.kxm.xmtv.cn/20230217d0be845889d3f59e2279a70c22a7ab0e.png" group-title="福建",厦视三套
+http://124.223.198.234:1905/proxy/fjtv-xiamen-18.m3u8
+#EXTINF:-1 tvg-id="福州综合" tvg-name="福州综合" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E7%A6%8F%E5%B7%9E%E7%BB%BC%E5%90%88.png" group-title="福建",福州综合
+http://live.zohi.tv/video/s10001-fztv-1/index.m3u8
+#EXTINF:-1 tvg-id="福州生活" tvg-name="福州生活" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E7%A6%8F%E5%B7%9E%E7%94%9F%E6%B4%BB.png" group-title="福建",福州生活
+http://live.zohi.tv/video/s10001-fztv-3/index.m3u8
+#EXTINF:-1 tvg-id="福州少儿" tvg-name="福州少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E7%A6%8F%E5%B7%9E%E5%B0%91%E5%84%BF.png" group-title="福建",福州少儿
+http://live.zohi.tv/video/s10001-fztv-4/index.m3u8
+#EXTINF:-1 tvg-id="吉林卫视" tvg-name="吉林卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%90%89%E6%9E%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="吉林",吉林卫视
+http://124.223.198.234:1905/proxy/jlntv-satellite.m3u8
+#EXTINF:-1 tvg-id="吉林都市" tvg-name="吉林都市" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%90%89%E6%9E%97%E9%83%BD%E5%B8%82.png" catchup="none" group-title="吉林",吉林都市
+http://124.223.198.234:1905/proxy/jlntv-city.m3u8
+#EXTINF:-1 tvg-id="吉林生活" tvg-name="吉林生活" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%90%89%E6%9E%97%E7%94%9F%E6%B4%BB.png" catchup="none" group-title="吉林",吉林生活
+http://124.223.198.234:1905/proxy/jlntv-life.m3u8
+#EXTINF:-1 tvg-id="吉林影视" tvg-name="吉林影视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%90%89%E6%9E%97%E5%BD%B1%E8%A7%86.png" catchup="none" group-title="吉林",吉林影视
+http://124.223.198.234:1905/proxy/jlntv-movies.m3u8
+#EXTINF:-1 tvg-id="吉林乡村" tvg-name="吉林乡村" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%90%89%E6%9E%97%E4%B9%A1%E6%9D%91.png" catchup="none" group-title="吉林",吉林乡村
+http://124.223.198.234:1905/proxy/jlntv-rural.m3u8
+#EXTINF:-1 tvg-id="吉林综艺文化" tvg-name="吉林综艺文化" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%90%89%E6%9E%97%E7%BB%BC%E8%89%BA%E6%96%87%E5%8C%96.png" catchup="none" group-title="吉林",吉林综艺文化
+http://124.223.198.234:1905/proxy/jlntv-variety-culture.m3u8
+#EXTINF:-1 tvg-id="长春综合" tvg-name="长春综合" tvg-logo="" catchup="none" group-title="吉林",长春综合
+http://124.223.198.234:1905/proxy/jlntv-changchun.m3u8
+#EXTINF:-1 tvg-id="吉林新闻综合" tvg-name="吉林新闻综合" tvg-logo="" catchup="none" group-title="吉林",吉林新闻综合
+http://124.223.198.234:1905/proxy/jlntv-jilin-city.m3u8
+#EXTINF:-1 tvg-id="四平新闻综合" tvg-name="四平新闻综合" tvg-logo="" catchup="none" group-title="吉林",四平新闻综合
+http://124.223.198.234:1905/proxy/jlntv-siping.m3u8
+#EXTINF:-1 tvg-id="辽源新闻综合" tvg-name="辽源新闻综合" tvg-logo="" catchup="none" group-title="吉林",辽源新闻综合
+http://124.223.198.234:1905/proxy/jlntv-liaoyuan.m3u8
+#EXTINF:-1 tvg-id="通化新闻综合" tvg-name="通化新闻综合" tvg-logo="" catchup="none" group-title="吉林",通化新闻综合
+http://124.223.198.234:1905/proxy/jlntv-tonghua.m3u8
+#EXTINF:-1 tvg-id="白山新闻综合" tvg-name="白山新闻综合" tvg-logo="" catchup="none" group-title="吉林",白山新闻综合
+http://124.223.198.234:1905/proxy/jlntv-baishan.m3u8
+#EXTINF:-1 tvg-id="白城新闻综合" tvg-name="白城新闻综合" tvg-logo="" catchup="none" group-title="吉林",白城新闻综合
+http://124.223.198.234:1905/proxy/jlntv-baicheng.m3u8
+#EXTINF:-1 tvg-id="松原新闻综合" tvg-name="松原新闻综合" tvg-logo="" catchup="none" group-title="吉林",松原新闻综合
+http://124.223.198.234:1905/proxy/jlntv-songyuan.m3u8
+#EXTINF:-1 tvg-id="延边卫视" tvg-name="延边卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%BB%B6%E8%BE%B9%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="吉林",延边卫视
+http://124.223.198.234:1905/proxy/jlntv-yanbian.m3u8
+#EXTINF:-1 tvg-id="江西卫视" tvg-name="江西卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%A5%BF%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="江西",江西卫视
+http://124.223.198.234:1905/proxy/jxntv-satellite.m3u8
+#EXTINF:-1 tvg-id="江西都市" tvg-name="江西都市" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%A5%BF%E9%83%BD%E5%B8%82.png" catchup="none" group-title="江西",江西都市
+http://124.223.198.234:1905/proxy/jxntv-city.m3u8
+#EXTINF:-1 tvg-id="江西经济生活" tvg-name="江西经济生活" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%A5%BF%E7%BB%8F%E6%B5%8E%E7%94%9F%E6%B4%BB.png" catchup="none" group-title="江西",江西经济生活
+http://124.223.198.234:1905/proxy/jxntv-economy-life.m3u8
+#EXTINF:-1 tvg-id="江西公共农业" tvg-name="江西公共农业" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%A5%BF%E5%85%AC%E5%85%B1%E5%86%9C%E4%B8%9A.png" catchup="none" group-title="江西",江西公共农业
+http://124.223.198.234:1905/proxy/jxntv-public-agriculture.m3u8
+#EXTINF:-1 tvg-id="江西少儿" tvg-name="江西少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%A5%BF%E5%B0%91%E5%84%BF.png" catchup="none" group-title="江西",江西少儿
+http://124.223.198.234:1905/proxy/jxntv-kids.m3u8
+#EXTINF:-1 tvg-id="江西新闻" tvg-name="江西新闻" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%A5%BF%E6%96%B0%E9%97%BB.png" catchup="none" group-title="江西",江西新闻
+http://124.223.198.234:1905/proxy/jxntv-news.m3u8
+#EXTINF:-1 tvg-id="江西移动电视" tvg-name="江西移动电视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B1%9F%E8%A5%BF%E7%A7%BB%E5%8A%A8%E7%94%B5%E8%A7%86.png" catchup="none" group-title="江西",江西移动电视
+http://124.223.198.234:1905/proxy/jxntv-mobile.m3u8
+#EXTINF:-1 tvg-id="江西陶瓷" tvg-name="江西陶瓷" tvg-logo="" catchup="none" group-title="江西",江西陶瓷
+http://124.223.198.234:1905/proxy/jxntv-ceramics.m3u8
+#EXTINF:-1 tvg-id="河北卫视" tvg-name="河北卫视" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2022/04/19/48f219dd84e64f11b476b983c209f4ca.png" group-title="河北",河北卫视
+http://124.223.198.234:1905/relay/hebtv-10524916.m3u8
+#EXTINF:-1 tvg-id="河北经济生活" tvg-name="河北经济生活" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2022/04/19/48f219dd84e64f11b476b983c209f4ca.png" group-title="河北",河北经济生活
+http://124.223.198.234:1905/relay/hebtv-10516507.m3u8
+#EXTINF:-1 tvg-id="河北都市" tvg-name="河北都市" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2022/04/19/48f219dd84e64f11b476b983c209f4ca.png" group-title="河北",河北都市
+http://124.223.198.234:1905/relay/hebtv-10516509.m3u8
+#EXTINF:-1 tvg-id="河北文旅体育" tvg-name="河北文旅体育" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2022/04/19/48f219dd84e64f11b476b983c209f4ca.png" group-title="河北",河北文旅体育
+http://124.223.198.234:1905/relay/hebtv-10516510.m3u8
+#EXTINF:-1 tvg-id="河北少儿科教" tvg-name="河北少儿科教" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2022/04/19/48f219dd84e64f11b476b983c209f4ca.png" group-title="河北",河北少儿科教
+http://124.223.198.234:1905/relay/hebtv-10516511.m3u8
+#EXTINF:-1 tvg-id="河北三农" tvg-name="河北三农" tvg-logo="https://pic.cmc.hebrts.cn/0/0d91d6cfb98f5b206ac1e752757fc5a9/2022/04/19/48f219dd84e64f11b476b983c209f4ca.png" group-title="河北",河北三农
+http://124.223.198.234:1905/relay/hebtv-10516508.m3u8
+#EXTINF:-1 tvg-id="湖北卫视" tvg-name="湖北卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8C%97%E5%8D%AB%E8%A7%86.png" group-title="湖北",湖北卫视
+http://124.223.198.234:1905/proxy/hbtv-431.m3u8
+#EXTINF:-1 tvg-id="湖北经视" tvg-name="湖北经视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8C%97%E7%BB%8F%E8%A7%86.png" group-title="湖北",湖北经视
+http://124.223.198.234:1905/proxy/hbtv-432.m3u8
+#EXTINF:-1 tvg-id="湖北综合" tvg-name="湖北综合" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8C%97%E7%BB%BC%E5%90%88.png" group-title="湖北",湖北综合
+http://124.223.198.234:1905/proxy/hbtv-433.m3u8
+#EXTINF:-1 tvg-id="湖北影视" tvg-name="湖北影视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8C%97%E5%BD%B1%E8%A7%86.png" group-title="湖北",湖北影视
+http://124.223.198.234:1905/proxy/hbtv-435.m3u8
+#EXTINF:-1 tvg-id="湖北教育" tvg-name="湖北教育" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8C%97%E6%95%99%E8%82%B2.png" group-title="湖北",湖北教育
+http://124.223.198.234:1905/proxy/hbtv-437.m3u8
+#EXTINF:-1 tvg-id="湖北垄上" tvg-name="湖北垄上" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B9%96%E5%8C%97%E5%9E%84%E4%B8%8A.png" group-title="湖北",湖北垄上
+http://124.223.198.234:1905/proxy/hbtv-438.m3u8
+#EXTINF:-1 tvg-id="黑龙江卫视" tvg-name="黑龙江卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="黑龙江",黑龙江卫视
+https://idclive.hljtv.com:4430/live/hljws_own.m3u8
+#EXTINF:-1 tvg-id="黑龙江都市" tvg-name="黑龙江都市" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E9%83%BD%E5%B8%82.png" catchup="none" group-title="黑龙江",黑龙江都市
+https://idclive.hljtv.com:4430/live/dushi_hd.m3u8
+#EXTINF:-1 tvg-id="黑龙江新闻法治" tvg-name="黑龙江新闻法治" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E6%96%B0%E9%97%BB%E6%B3%95%E6%B2%BB.png" catchup="none" group-title="黑龙江",黑龙江新闻法治
+https://idclive.hljtv.com:4430/live/hljxw_hd.m3u8
+#EXTINF:-1 tvg-id="黑龙江文体" tvg-name="黑龙江文体" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E6%96%87%E4%BD%93.png" catchup="none" group-title="黑龙江",黑龙江文体
+https://idclive.hljtv.com:4430/live/hljwy_hd.m3u8
+#EXTINF:-1 tvg-id="黑龙江少儿" tvg-name="黑龙江少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E5%B0%91%E5%84%BF.png" catchup="none" group-title="黑龙江",黑龙江少儿
+https://idclive.hljtv.com:4430/live/hljse_hd.m3u8
+#EXTINF:-1 tvg-id="黑龙江影视" tvg-name="黑龙江影视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E5%BD%B1%E8%A7%86.png" catchup="none" group-title="黑龙江",黑龙江影视
+https://idclive.hljtv.com:4430/live/hljys_hd.m3u8
+#EXTINF:-1 tvg-id="黑龙江农业科教" tvg-name="黑龙江农业科教" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%BB%91%E9%BE%99%E6%B1%9F%E5%86%9C%E4%B8%9A%E7%A7%91%E6%95%99.png" catchup="none" group-title="黑龙江",黑龙江农业科教
+https://idclive.hljtv.com:4430/live/hljgg_hd.m3u8
+#EXTINF:-1 tvg-id="海南卫视" tvg-name="海南卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B5%B7%E5%8D%97%E5%8D%AB%E8%A7%86.png" group-title="海南",海南卫视
+http://124.223.198.234:1905/hnntv-13
+#EXTINF:-1 tvg-id="三沙卫视" tvg-name="三沙卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E4%B8%89%E6%B2%99%E5%8D%AB%E8%A7%86.png" group-title="海南",三沙卫视
+http://124.223.198.234:1905/hnntv-5
+#EXTINF:-1 tvg-id="海南自贸" tvg-name="海南自贸" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B5%B7%E5%8D%97%E8%87%AA%E8%B4%B8.png" group-title="海南",海南自贸
+http://124.223.198.234:1905/hnntv-1
+#EXTINF:-1 tvg-id="海南新闻" tvg-name="海南新闻" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B5%B7%E5%8D%97%E6%96%B0%E9%97%BB.png" group-title="海南",海南新闻
+http://124.223.198.234:1905/hnntv-3
+#EXTINF:-1 tvg-id="海南社会与法" tvg-name="海南社会与法" tvg-logo="" group-title="海南",海南社会与法
+http://124.223.198.234:1905/hnntv-4
+#EXTINF:-1 tvg-id="海南文旅" tvg-name="海南文旅" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B5%B7%E5%8D%97%E6%96%87%E6%97%85.png" group-title="海南",海南文旅
+http://124.223.198.234:1905/hnntv-6
+#EXTINF:-1 tvg-id="海南少儿" tvg-name="海南少儿" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%B5%B7%E5%8D%97%E5%B0%91%E5%84%BF.png" group-title="海南",海南少儿
+http://124.223.198.234:1905/hnntv-7
+#EXTINF:-1 tvg-id="河南卫视" tvg-name="河南卫视" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306760236945772544.png" group-title="河南",河南卫视
+http://124.223.198.234:1905/hntv-145
+#EXTINF:-1 tvg-id="河南新闻" tvg-name="河南新闻" tvg-logo="https://static.hntv.tv/anonymous/2022/11/1/XRTVCgCFAA_700_700.png" group-title="河南",河南新闻
+http://124.223.198.234:1905/hntv-149
+#EXTINF:-1 tvg-id="河南都市" tvg-name="河南都市" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306759701870022656.png" group-title="河南",河南都市
+http://124.223.198.234:1905/hntv-141
+#EXTINF:-1 tvg-id="河南民生" tvg-name="河南民生" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306760601510481920.png" group-title="河南",河南民生
+http://124.223.198.234:1905/hntv-146
+#EXTINF:-1 tvg-id="河南法治" tvg-name="河南法治" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306759939515092992.png" group-title="河南",河南法治
+http://124.223.198.234:1905/hntv-147
+#EXTINF:-1 tvg-id="河南公共" tvg-name="河南公共" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306760042200043520.png" group-title="河南",河南公共
+http://124.223.198.234:1905/hntv-151
+#EXTINF:-1 tvg-id="河南乡村" tvg-name="河南乡村" tvg-logo="https://static.hntv.tv/anonymous/2020/9/30/1311234137226612736.png" group-title="河南",河南乡村
+http://124.223.198.234:1905/hntv-152
+#EXTINF:-1 tvg-id="河南电视剧" tvg-name="河南电视剧" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306759592302219264.png" group-title="河南",河南电视剧
+http://124.223.198.234:1905/hntv-148
+#EXTINF:-1 tvg-id="梨园频道" tvg-name="梨园频道" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306760520484917248.png" group-title="河南",梨园频道
+http://124.223.198.234:1905/hntv-154
+#EXTINF:-1 tvg-id="文物宝库" tvg-name="文物宝库" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306760698860277760.png" group-title="河南",文物宝库
+http://124.223.198.234:1905/hntv-155
+#EXTINF:-1 tvg-id="武术世界" tvg-name="武术世界" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306760784541519872.png" group-title="河南",武术世界
+http://124.223.198.234:1905/hntv-156
+#EXTINF:-1 tvg-id="睛彩中原" tvg-name="睛彩中原" tvg-logo="https://static.hntv.tv/anonymous/2020/9/18/1306760434296164352.png" group-title="河南",睛彩中原
+http://124.223.198.234:1905/hntv-157
+#EXTINF:-1 tvg-id="国学频道" tvg-name="国学频道" tvg-logo="https://static.hntv.tv/anonymous/2022/11/1/FD07F2E3-2B22-4397-B1DE-3CD12C54B915.png" group-title="河南",国学频道
+http://124.223.198.234:1905/hntv-194
+#EXTINF:-1 tvg-id="浙江卫视4K" tvg-name="浙江卫视4K" tvg-logo="https://oss.cztv.com/ucc/20200123/4aaea824fa3e4f8391a6243509de7011.png" group-title="浙江",浙江卫视
+http://124.223.198.234:1905/relay/cztv-101.m3u8
+#EXTINF:-1 tvg-id="钱江都市" tvg-name="钱江都市" tvg-logo="https://oss.cztv.com/image/uc/user_20200120/22682936202001201527561695077536.png" group-title="浙江",钱江都市
+http://124.223.198.234:1905/relay/cztv-102.m3u8
+#EXTINF:-1 tvg-id="浙江经济生活" tvg-name="浙江经济生活" tvg-logo="https://oss.cztv.com/ucc/20200123/fb0b3cff52e248e38b05be65c87869ad.png" group-title="浙江",浙江经济生活
+http://124.223.198.234:1905/relay/cztv-103.m3u8
+#EXTINF:-1 tvg-id="浙江教科影视" tvg-name="浙江教科影视" tvg-logo="https://oss.cztv.com/ucc/20200123/821f9a2695c24835aac3665ef4b2e9a1.png" group-title="浙江",浙江教科影视
+http://124.223.198.234:1905/relay/cztv-104.m3u8
+#EXTINF:-1 tvg-id="浙江民生休闲" tvg-name="浙江民生休闲" tvg-logo="https://oss.cztv.com/ucc/20200123/dde8c15d034d45468c0fe1cd247805a3.png" group-title="浙江",浙江民生休闲
+http://124.223.198.234:1905/relay/cztv-106.m3u8
+#EXTINF:-1 tvg-id="浙江新闻" tvg-name="浙江新闻" tvg-logo="https://oss.cztv.com/uploads/2023-06-20/1687261802752146585_newsliveicon.png" group-title="浙江",浙江新闻
+http://124.223.198.234:1905/relay/cztv-107.m3u8
+#EXTINF:-1 tvg-id="浙江少儿" tvg-name="浙江少儿" tvg-logo="https://oss.cztv.com/ucc/20200123/312d8aea2f2a4f678b084d2bd8dbcb05.png" group-title="浙江",浙江少儿
+http://124.223.198.234:1905/relay/cztv-108.m3u8
+#EXTINF:-1 tvg-id="浙江国际" tvg-name="浙江国际" tvg-logo="https://oss.cztv.com/ucc/20200123/ad3c07c7910e475a8631e4cff5a9431c.png" group-title="浙江",浙江国际
+http://124.223.198.234:1905/relay/cztv-110.m3u8
+#EXTINF:-1 tvg-id="之江纪录" tvg-name="之江纪录" tvg-logo="https://oss.cztv.com/ucc/20221019/c797cd82a3d44ca8a54f19a7e636b8f6.jpg" group-title="浙江",之江纪录
+http://124.223.198.234:1905/relay/cztv-112.m3u8
+#EXTINF:-1 tvg-id="山东卫视" tvg-name="山东卫视" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/wspd.png" group-title="山东",山东卫视
+http://124.223.198.234:1905/iqilu-sdtv
+#EXTINF:-1 tvg-id="齐鲁频道" tvg-name="齐鲁频道" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/qlpd.png" group-title="山东",齐鲁频道
+http://124.223.198.234:1905/iqilu-qlpd
+#EXTINF:-1 tvg-id="山东新闻" tvg-name="山东新闻" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/ggpd.png" group-title="山东",山东新闻
+http://124.223.198.234:1905/iqilu-ggpd
+#EXTINF:-1 tvg-id="山东体育休闲" tvg-name="山东体育休闲" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/typd.png" group-title="山东",山东体育休闲
+http://124.223.198.234:1905/iqilu-typd
+#EXTINF:-1 tvg-id="山东生活" tvg-name="山东生活" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/shpd.png" group-title="山东",山东生活
+http://124.223.198.234:1905/iqilu-shpd
+#EXTINF:-1 tvg-id="山东综艺" tvg-name="山东综艺" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/zypd.png" group-title="山东",山东综艺
+http://124.223.198.234:1905/iqilu-zypd
+#EXTINF:-1 tvg-id="山东农科" tvg-name="山东农科" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/nkpd.png" group-title="山东",山东农科
+http://124.223.198.234:1905/iqilu-nkpd
+#EXTINF:-1 tvg-id="山东文旅" tvg-name="山东文旅" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/wlpd.png" group-title="山东",山东文旅
+http://124.223.198.234:1905/iqilu-yspd
+#EXTINF:-1 tvg-id="山东少儿" tvg-name="山东少儿" tvg-logo="https://file.iqilu.com/custom/new/v2016/webtv/images/sepd.png" group-title="山东",山东少儿
+http://124.223.198.234:1905/iqilu-sepd
+#EXTINF:-1 tvg-id="南京新闻综合" tvg-name="南京新闻综合" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%8D%97%E4%BA%AC%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png" group-title="南京",南京新闻综合
+https://nklive.nbs.cn/hls/d511bc9d-a694-4453-b3a2-4fc842cc97a1/index.m3u8
+#EXTINF:-1 tvg-id="南京教育科技" tvg-name="南京教育科技" tvg-logo="" group-title="南京",南京教育科技
+https://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8
+#EXTINF:-1 tvg-id="南京十八·生活" tvg-name="南京十八·生活" tvg-logo="" group-title="南京",南京十八·生活
+https://nklive.nbs.cn/hls/1173a815-bfdb-4c3c-9f73-89ec37ae7716/index.m3u8
+#EXTINF:-1 tvg-id="南京文旅纪录" tvg-name="南京文旅纪录" tvg-logo="" group-title="南京",南京文旅纪录
+https://nklive.nbs.cn/hls/9b2005c4-046c-422f-ba45-e6adc4f4de07/index.m3u8
+#EXTINF:-1 tvg-id="内蒙古卫视" tvg-name="内蒙古卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%86%85%E8%92%99%E5%8F%A4%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="内蒙古",内蒙古卫视
+http://124.223.198.234:1905/proxy/nmtv-satellite.m3u8
+#EXTINF:-1 tvg-id="内蒙古蒙古语卫视" tvg-name="内蒙古蒙古语卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%86%85%E8%92%99%E5%8F%A4%E8%92%99%E8%AF%AD%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="内蒙古",内蒙古蒙古语卫视
+http://124.223.198.234:1905/proxy/nmtv-mongolian-satellite.m3u8
+#EXTINF:-1 tvg-id="新闻综合" tvg-name="新闻综合" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%86%85%E8%92%99%E5%8F%A4%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png" catchup="none" group-title="内蒙古",新闻综合
+http://124.223.198.234:1905/proxy/nmtv-news-general.m3u8
+#EXTINF:-1 tvg-id="经济生活" tvg-name="经济生活" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%86%85%E8%92%99%E5%8F%A4%E7%BB%8F%E6%B5%8E%E7%94%9F%E6%B4%BB.png" catchup="none" group-title="内蒙古",经济生活
+http://124.223.198.234:1905/proxy/nmtv-economy-life.m3u8
+#EXTINF:-1 tvg-id="少儿频道" tvg-name="少儿频道" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%86%85%E8%92%99%E5%8F%A4%E5%B0%91%E5%84%BF.png" catchup="none" group-title="内蒙古",少儿频道
+http://124.223.198.234:1905/proxy/nmtv-kids.m3u8
+#EXTINF:-1 tvg-id="文体娱乐" tvg-name="文体娱乐" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%86%85%E8%92%99%E5%8F%A4%E6%96%87%E4%BD%93%E5%A8%B1%E4%B9%90.png" catchup="none" group-title="内蒙古",文体娱乐
+http://124.223.198.234:1905/proxy/nmtv-culture-sports.m3u8
+#EXTINF:-1 tvg-id="农牧频道" tvg-name="农牧频道" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%86%85%E8%92%99%E5%8F%A4%E5%86%9C%E7%89%A7.png" catchup="none" group-title="内蒙古",农牧频道
+http://124.223.198.234:1905/proxy/nmtv-agriculture.m3u8
+#EXTINF:-1 tvg-id="内蒙古蒙古语文化频道" tvg-name="内蒙古蒙古语文化频道" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%86%85%E8%92%99%E5%8F%A4%E8%92%99%E8%AF%AD%E6%96%87%E5%8C%96.png" catchup="none" group-title="内蒙古",内蒙古蒙古语文化频道
+http://124.223.198.234:1905/proxy/nmtv-mongolian-culture.m3u8
+#EXTINF:-1 tvg-id="呼和浩特" tvg-name="呼和浩特" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%91%BC%E5%92%8C%E6%B5%A9%E7%89%B9.png" catchup="none" group-title="内蒙古",呼和浩特
+http://124.223.198.234:1905/proxy/nmtv-hohhot.m3u8
+#EXTINF:-1 tvg-id="包头" tvg-name="包头" tvg-logo="" catchup="none" group-title="内蒙古",包头
+http://124.223.198.234:1905/proxy/nmtv-baotou.m3u8
+#EXTINF:-1 tvg-id="乌海" tvg-name="乌海" tvg-logo="" catchup="none" group-title="内蒙古",乌海
+http://124.223.198.234:1905/proxy/nmtv-wuhai.m3u8
+#EXTINF:-1 tvg-id="赤峰" tvg-name="赤峰" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E8%B5%A4%E5%B3%B0.png" catchup="none" group-title="内蒙古",赤峰
+http://124.223.198.234:1905/proxy/nmtv-chifeng.m3u8
+#EXTINF:-1 tvg-id="呼伦贝尔" tvg-name="呼伦贝尔" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%91%BC%E4%BC%A6%E8%B4%9D%E5%B0%94.png" catchup="none" group-title="内蒙古",呼伦贝尔
+http://124.223.198.234:1905/proxy/nmtv-hulunbuir.m3u8
+#EXTINF:-1 tvg-id="兴安盟" tvg-name="兴安盟" tvg-logo="" catchup="none" group-title="内蒙古",兴安盟
+http://124.223.198.234:1905/proxy/nmtv-hinggan.m3u8
+#EXTINF:-1 tvg-id="通辽" tvg-name="通辽" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%80%9A%E8%BE%BD.png" catchup="none" group-title="内蒙古",通辽
+http://124.223.198.234:1905/proxy/nmtv-tongliao.m3u8
+#EXTINF:-1 tvg-id="锡林郭勒" tvg-name="锡林郭勒" tvg-logo="" catchup="none" group-title="内蒙古",锡林郭勒
+http://124.223.198.234:1905/proxy/nmtv-xilingol.m3u8
+#EXTINF:-1 tvg-id="乌兰察布" tvg-name="乌兰察布" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E4%B9%8C%E5%85%B0%E5%AF%9F%E5%B8%83.png" catchup="none" group-title="内蒙古",乌兰察布
+http://124.223.198.234:1905/proxy/nmtv-ulanqab.m3u8
+#EXTINF:-1 tvg-id="鄂尔多斯" tvg-name="鄂尔多斯" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%84%82%E5%B0%94%E5%A4%9A%E6%96%AF.png" catchup="none" group-title="内蒙古",鄂尔多斯
+http://124.223.198.234:1905/proxy/nmtv-ordos.m3u8
+#EXTINF:-1 tvg-id="巴彦淖尔" tvg-name="巴彦淖尔" tvg-logo="" catchup="none" group-title="内蒙古",巴彦淖尔
+http://124.223.198.234:1905/proxy/nmtv-bayannur.m3u8
+#EXTINF:-1 tvg-id="阿拉善" tvg-name="阿拉善" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%98%BF%E6%8B%89%E5%96%84.png" catchup="none" group-title="内蒙古",阿拉善
+http://124.223.198.234:1905/proxy/nmtv-alxa.m3u8
+#EXTINF:-1 tvg-id="新疆卫视" tvg-name="新疆卫视" tvg-logo="https://slststore.xjtvs.com.cn/imgs/2024/09/06/xj_img_2024090610562817*$*1.000" catchup="none" group-title="新疆",新疆卫视
+http://124.223.198.234:1905/relay/xjtv-1.m3u8
+#EXTINF:-1 tvg-id="维吾尔语新闻综合" tvg-name="维吾尔语新闻综合" tvg-logo="https://slststore.xjtvs.com.cn/imgs/2024/09/06/xj_img_20240906105701646*$*1.000" catchup="none" group-title="新疆",维吾尔语新闻综合
+http://124.223.198.234:1905/relay/xjtv-2.m3u8
+#EXTINF:-1 tvg-id="哈萨克语新闻综合" tvg-name="哈萨克语新闻综合" tvg-logo="https://slststore.xjtvs.com.cn/imgs/2024/09/06/xj_img_20240906105720257*$*1.000" catchup="none" group-title="新疆",哈萨克语新闻综合
+http://124.223.198.234:1905/relay/xjtv-3.m3u8
+#EXTINF:-1 tvg-id="新疆体育健康" tvg-name="新疆体育健康" tvg-logo="https://slststore.xjtvs.com.cn/imgs/2024/09/06/xj_img_20240906105823916*$*1.000" catchup="none" group-title="新疆",新疆体育健康
+http://124.223.198.234:1905/relay/xjtv-7.m3u8
+#EXTINF:-1 tvg-id="新疆少儿" tvg-name="新疆少儿" tvg-logo="https://slststore.xjtvs.com.cn/imgs/2024/09/06/xj_img_20240906105836950*$*1.000" catchup="none" group-title="新疆",新疆少儿
+http://124.223.198.234:1905/relay/xjtv-8.m3u8
+#EXTINF:-1 tvg-id="云南卫视" tvg-name="云南卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E4%BA%91%E5%8D%97%E5%8D%AB%E8%A7%86.png" catchup="none" group-title="云南",云南卫视
+http://124.223.198.234:1905/proxy/yunnan-satellite.m3u8
+#EXTINF:-1 tvg-id="云南都市" tvg-name="云南都市" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E4%BA%91%E5%8D%97%E9%83%BD%E5%B8%82.png" catchup="none" group-title="云南",云南都市
+http://124.223.198.234:1905/proxy/yunnan-urban.m3u8
+#EXTINF:-1 tvg-id="云南康旅" tvg-name="云南康旅" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E4%BA%91%E5%8D%97%E5%BA%B7%E6%97%85.png" catchup="none" group-title="云南",云南康旅
+http://124.223.198.234:1905/proxy/yunnan-travel.m3u8
+#EXTINF:-1 tvg-id="澜湄国际" tvg-name="澜湄国际" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E6%BE%9C%E6%B9%84%E5%9B%BD%E9%99%85.png" catchup="none" group-title="云南",澜湄国际
+http://124.223.198.234:1905/proxy/yunnan-lancang.m3u8
+#EXTINF:-1 tvg-id="临沧综合" tvg-name="临沧综合" tvg-logo="https://cdnproduce.yntv.cn/ysxw/HDZB_FABU/8805AF7347544A9C8ECCC6789DB4A2C2/A5E97376B5E04AC58072C0B0039ACD61.png" catchup="none" group-title="云南",临沧综合
+http://124.223.198.234:1905/proxy/yunnan-lincang.m3u8
+#EXTINF:-1 tvg-id="怒江综合" tvg-name="怒江综合" tvg-logo="https://cdnproduce.yntv.cn/ysxw/HDZB_FABU/8805AF7347544A9C8ECCC6789DB4A2C2/702F785952DD4829BB0DB63CE6A8B0EE.png" catchup="none" group-title="云南",怒江综合
+http://124.223.198.234:1905/proxy/yunnan-nujiang.m3u8
+#EXTINF:-1 tvg-id="昭通综合" tvg-name="昭通综合" tvg-logo="https://cdnproduce.yntv.cn/ysxw/HDZB_FABU/E1951D62616149C4A00E5BCB34643EE9/7DC1772170DC41C5BFBE73F27C43522D.png" catchup="none" group-title="云南",昭通综合
+http://124.223.198.234:1905/proxy/yunnan-zhaotong.m3u8
+#EXTINF:-1 tvg-id="东方卫视" tvg-name="东方卫视" tvg-logo="https://p.statickksmg.com/cont/2022/11/23/image_1669190729_FkAz4zRf.png" group-title="上海",东方卫视
+http://124.223.198.234:1905/proxy/kankanews-1.m3u8
+#EXTINF:-1 tvg-id="上海新闻综合" tvg-name="上海新闻综合" tvg-logo="https://p.statickksmg.com/cont/2022/11/23/image_1669191050_hE4B6b0a.png" group-title="上海",上海新闻综合
+http://124.223.198.234:1905/proxy/kankanews-2.m3u8
+#EXTINF:-1 tvg-id="魔都眼" tvg-name="魔都眼" tvg-logo="https://p.statickksmg.com/cont/2024/12/30/image_1735560696_MzQJvOYB.png" group-title="上海",魔都眼
+http://124.223.198.234:1905/proxy/kankanews-11.m3u8
+#EXTINF:-1 tvg-id="第一财经" tvg-name="第一财经" tvg-logo="https://p.statickksmg.com/cont/2022/11/23/image_1669192632_On3c2N6c.png" group-title="上海",第一财经
+http://124.223.198.234:1905/proxy/kankanews-5.m3u8
+#EXTINF:-1 tvg-id="新纪实" tvg-name="新纪实" tvg-logo="https://p.statickksmg.com/cont/2024/12/31/image_1735606992_lLNADMAD.png" group-title="上海",新纪实
+http://124.223.198.234:1905/proxy/kankanews-12.m3u8
+#EXTINF:-1 tvg-id="五星体育" tvg-name="五星体育" tvg-logo="https://p.statickksmg.com/cont/2024/12/31/image_1735606714_nU2oI66H.png" group-title="上海",五星体育
+http://124.223.198.234:1905/proxy/kankanews-10.m3u8
+#EXTINF:-1 tvg-id="上海都市" tvg-name="上海都市" tvg-logo="https://p.statickksmg.com/cont/2022/11/23/image_1669192601_xFMoKV4f.png" group-title="上海",上海都市
+http://124.223.198.234:1905/proxy/kankanews-4.m3u8
+#EXTINF:-1 tvg-id="哈哈炫动" tvg-name="哈哈炫动" tvg-logo="https://p.statickksmg.com/cont/2023/10/16/image_1697421474_fhkXF7YD.png" group-title="上海",哈哈炫动
+http://124.223.198.234:1905/proxy/kankanews-9.m3u8
+#EXTINF:-1 tvg-id="金鹰卡通" tvg-name="金鹰卡通" tvg-logo="https://0img.hitv.com/preview/channel_images/20240322094210439.jpg" group-title="湖南",金鹰卡通
+http://124.223.198.234:1905/proxy/mgtv-287.m3u8
+#EXTINF:-1 tvg-id="湖南经视" tvg-name="湖南经视" tvg-logo="https://2img.hitv.com/preview/channel_images/20240322093909238.jpg" group-title="湖南",湖南经视
+http://124.223.198.234:1905/proxy/mgtv-280.m3u8
+#EXTINF:-1 tvg-id="湖南娱乐" tvg-name="湖南娱乐" tvg-logo="https://0img.hitv.com/preview/channel_images/20240322093755545.jpg" group-title="湖南",湖南娱乐
+http://124.223.198.234:1905/proxy/mgtv-344.m3u8
+#EXTINF:-1 tvg-id="湖南电影" tvg-name="湖南电影" tvg-logo="https://3img.hitv.com/preview/channel_images/20240322093930005.jpg" group-title="湖南",湖南电影
+http://124.223.198.234:1905/proxy/mgtv-221.m3u8
+#EXTINF:-1 tvg-id="湖南都市" tvg-name="湖南都市" tvg-logo="https://3img.hitv.com/preview/channel_images/20240322093839479.jpg" group-title="湖南",湖南都市
+http://124.223.198.234:1905/proxy/mgtv-346.m3u8
+#EXTINF:-1 tvg-id="湖南电视剧" tvg-name="湖南电视剧" tvg-logo="https://0img.hitv.com/preview/channel_images/20240322094017359.jpg" group-title="湖南",湖南电视剧
+http://124.223.198.234:1905/proxy/mgtv-484.m3u8
+#EXTINF:-1 tvg-id="金鹰纪实" tvg-name="金鹰纪实" tvg-logo="https://2img.hitv.com/preview/channel_images/20240322094149143.jpg" group-title="湖南",金鹰纪实
+http://124.223.198.234:1905/proxy/mgtv-316.m3u8
+#EXTINF:-1 tvg-id="湖南爱晚" tvg-name="湖南爱晚" tvg-logo="https://2img.hitv.com/preview/channel_images/20240322094103943.jpg" group-title="湖南",湖南爱晚
+http://124.223.198.234:1905/proxy/mgtv-261.m3u8
+#EXTINF:-1 tvg-id="湖南国际" tvg-name="湖南国际" tvg-logo="https://3img.hitv.com/preview/channel_images/20240322094237077.jpg" group-title="湖南",湖南国际
+http://124.223.198.234:1905/proxy/mgtv-229.m3u8
+#EXTINF:-1 tvg-id="快乐垂钓" tvg-name="快乐垂钓" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%BF%AB%E4%B9%90%E5%9E%82%E9%92%93.png" group-title="湖南",快乐垂钓
+http://124.223.198.234:1905/proxy/mgtv-218.m3u8
+#EXTINF:-1 tvg-id="长沙新闻综合" tvg-name="长沙新闻综合" tvg-logo="" group-title="湖南",长沙新闻综合
+http://124.223.198.234:1905/proxy/mgtv-269.m3u8
+#EXTINF:-1 tvg-id="长沙政法" tvg-name="长沙政法" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E9%95%BF%E6%B2%99%E6%94%BF%E6%B3%95.png" group-title="湖南",长沙政法
+http://124.223.198.234:1905/proxy/mgtv-254.m3u8
+#EXTINF:-1 tvg-id="宁夏卫视" tvg-name="宁夏卫视" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%AE%81%E5%A4%8F%E5%8D%AB%E8%A7%86.png" group-title="宁夏",宁夏卫视
+https://hls.nxhhy.cn/live/nxws1M.m3u8
+#EXTINF:-1 tvg-id="宁夏公共" tvg-name="宁夏公共" tvg-logo="https://gcore.jsdelivr.net/gh/taksssss/tv@main/icon/%E5%AE%81%E5%A4%8F%E5%85%AC%E5%85%B1.png" group-title="宁夏",宁夏公共
+https://hls.nxhhy.cn/live/nxgg1M.m3u8
+#EXTINF:-1 tvg-id="宁夏文旅" tvg-name="宁夏文旅" tvg-logo="" group-title="宁夏",宁夏文旅
+https://hls.nxhhy.cn/live/nxwl1M.m3u8

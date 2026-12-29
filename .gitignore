@@ -46,3 +46,52 @@ ruyi/msyhbd.ttf
 /pkglist.txt
 /install_*.txt
 /verify_*.txt
+
+# === backup: large binaries / runtime copies / temp / logs ===
+# runtime deployed copies & remote backups (duplicate source, ~80MB each)
+/ruyi/ruyi/
+/_remote_ruyi/
+/_backup_ftp/
+/_ftp_check/
+# IDE / tool scratch dirs
+/.workbuddy/
+/.workbuddy-ai/
+# runtime logs
+/ruyi/extend/adm/app_log/
+/ruyi/_php_server_err.txt
+/ruyi/_php_server_out.txt
+# generated debug output & api traces (contain signatures / server paths)
+/m3u_raw.txt
+/m3u_decoded.txt
+/check_result.txt
+/chkey.txt
+/chkey2.txt
+/sign.txt
+/capi.txt
+/capi2.txt
+/capi3.txt
+/badge_final.txt
+/badging.txt
+/badging2.txt
+/chlog_1.txt
+/chlog_2.txt
+/chlog_full.txt
+/grad_err.txt
+/grad_err2.txt
+/grad_out.txt
+/grad_out2.txt
+/perm.txt
+/perr.txt
+/pout.txt
+/v213.txt
+/vcheck_today.txt
+/vchk.txt
+/vchk2.txt
+/vdown.txt
+/vfull.txt
+/vupg.txt
+# docker image archive (exceeds GitHub 100MB limit, kept locally for baota upload)
+/iptv-amd64.tar
+/iptv-arm64.tar
+/iptv-arm.tar
+/ruyi_*.tar.gz

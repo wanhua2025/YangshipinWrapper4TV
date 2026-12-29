@@ -77,7 +77,7 @@ $bnums=($page-1)*$ENUMS;
 							</thead>
 							<tbody>
 								<?php
-									$user = Db::table('user','as U')->field('U.id,U.pic,U.email,U.user,U.phone,U.name as uname,U.vip,U.reg_time,U.ban,A.name as appname,IFNULL(L.zx,0) as zai')->JOIN('app','as A','U.appid=A.id')->JOIN("(SELECT uid,COUNT(*) AS zx FROM `{$DP}user_logon` where `last_t` > {$UTT} GROUP BY uid) AS L",'U.id=L.uid');
+									$user = Db::table('user','as U')->field('U.id,U.pic,U.email,U.user,U.phone,U.name as uname,U.vip,U.reg_time,U.ban,A.name as appname,IFNULL(L.zx,0) as zai,CL.android_ver')->JOIN('app','as A','U.appid=A.id')->JOIN("(SELECT uid,COUNT(*) AS zx FROM `{$DP}user_logon` where `last_t` > {$UTT} GROUP BY uid) AS L",'U.id=L.uid')->JOIN("(SELECT uid,android_ver FROM `{$DP}client_log` WHERE android_ver<>'' ORDER BY id DESC) AS CL",'U.id=CL.uid','LEFT');
 									if($so != ''){
 										$user = $user->where('A.name','like',"%{$so}%")->whereOr('U.id','like',"%{$so}%")->whereOr('U.appid','like',"%{$so}%")->whereOr('U.user','like',"%{$so}%")->whereOr('U.email','like',"%{$so}%")->whereOr('U.phone','like',"%{$so}%")->whereOr('U.name','like',"%{$so}%")->order('id desc');
 									}else{
@@ -102,6 +102,13 @@ $bnums=($page-1)*$ENUMS;
 										<div class="media-body">
 											<a href="?user_edit&id=<?php echo $rows['id']; ?>" class="text-title"><h5 class="mt-0 mb-1"><?php echo !empty($rows['user']) ? $rows['user'] : (!empty($rows['email']) ? $rows['email'] : $rows['phone']);?></h5></a>
 											<span class="font-13"><?php echo $rows['uname'];?></span>
+											<p class="mb-0 list-inline">
+												<?php if(!empty($rows['android_ver'])): ?>
+													<span class="badge badge-info ml-1" title="安卓版本">
+														<i class="mdi mdi-android"></i> <?php echo $rows['android_ver']; ?>
+													</span>
+												<?php endif; ?>
+											</p>
 										</div>
 									</td>
 									<td>
@@ -138,7 +145,10 @@ $bnums=($page-1)*$ENUMS;
 										<center><?php if($rows['ban'] > time()||$rows['ban'] == 999999999):?><span class="badge badge-danger">禁封<?php else: ?><span class="badge badge-success">正常<?php endif; ?></span></center>
 									</td>
 									<td>
-										<center><a href="./?user_edit&id=<?php echo $rows['id']; ?>" class="action-icon"> <i class="mdi mdi-border-color"></i></a></center>
+										<center>
+											<a href="./?user_edit&id=<?php echo $rows['id']; ?>" class="action-icon" title="编辑"> <i class="mdi mdi-border-color"></i></a>
+											<a href="javascript:void(0);" onclick="openPushModal(<?php echo $rows['id']; ?>)" class="action-icon text-primary" title="推送更新"> <i class="mdi mdi-bell-ring-outline"></i></a>
+										</center>
 									</td>
 								</tr>
 								<?php } ?>
@@ -216,7 +226,89 @@ $bnums=($page-1)*$ENUMS;
 			</div><!-- /.modal-content -->
 		</div><!-- /.modal-dialog -->
 	</div><!-- /.modal -->
+
+	<div id="push_modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title"><i class="mdi mdi-bell-ring-outline mr-2"></i>推送版本更新</h4>
+					<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+				</div>
+				<div class="modal-body">
+					<form>
+						<input type="hidden" id="push_uid" value="">
+						<div class="form-group">
+							<label class="col-form-label">推送类型</label>
+							<select class="form-control" id="push_type">
+								<option value="version_update">版本更新指令</option>
+								<option value="notice">通知公告</option>
+								<option value="check">仅检查状态</option>
+							</select>
+						</div>
+						<div class="form-group">
+							<label class="col-form-label">推送内容 / 版本号</label>
+							<textarea class="form-control" id="push_payload" rows="3" placeholder="例：v2.03 / 更新公告内容"></textarea>
+						</div>
+						<div class="form-group">
+							<div class="custom-control custom-checkbox">
+								<input type="checkbox" class="custom-control-input" id="push_autostart_check" checked>
+								<label class="custom-control-label" for="push_autostart_check">
+									同时下发指令检查客户端【开机自启】功能是否生效并回传结果
+								</label>
+							</div>
+						</div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-light" data-dismiss="modal">取消</button>
+					<button type="button" class="btn btn-primary" id="push_submit">立即推送</button>
+				</div>
+			</div>
+		</div>
+	</div>
 	
+	<script>
+		function openPushModal(uid){
+			$('#push_uid').val(uid);
+			$('#push_payload').val('');
+			$('#push_type').val('version_update');
+			$('#push_autostart_check').prop('checked', true);
+			$('#push_modal').modal('show');
+		}
+		$('#push_submit').click(function(){
+			let t = window.jQuery;
+			var uid = $('#push_uid').val();
+			var push_type = $('#push_type').val();
+			var push_payload = $('#push_payload').val();
+			var check_autostart = $('#push_autostart_check').is(':checked') ? 1 : 0;
+			if(push_payload == ''){
+				t.NotificationApp.send("提示","请填写推送内容","top-center","rgba(0,0,0,0.2)","warning");
+				return;
+			}
+			$('#push_submit').prop('disabled', true).html('<span class="spinner-border spinner-border-sm mr-1"></span>推送中');
+			$.ajax({
+				cache: false,
+				type: "POST",
+				url : "ajax.php?act=user_push_send",
+				data : {uid:uid, push_type:push_type, push_payload:push_payload, check_autostart:check_autostart},
+				dataType : 'json',
+				success : function(data) {
+					$('#push_submit').prop('disabled', false).html('立即推送');
+					if(data.code == 200){
+						t.NotificationApp.send("成功",data.msg,"top-center","rgba(0,0,0,0.2)","success");
+						$('#push_modal').modal('hide');
+					}else{
+						t.NotificationApp.send("失败",data.msg,"top-center","rgba(0,0,0,0.2)","error");
+					}
+				},
+				error : function(){
+					$('#push_submit').prop('disabled', false).html('立即推送');
+					t.NotificationApp.send("错误","网络异常","top-center","rgba(0,0,0,0.2)","error");
+				}
+			});
+		});
+	</script>
+
 	<script>
 		$('#add_submit').click(function() {
 			let t = window.jQuery;

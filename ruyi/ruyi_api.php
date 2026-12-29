@@ -25,6 +25,54 @@ function saveConfig($cfg) {
     file_put_contents(__DIR__ . '/ruyi.json', json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 }
 
+function doSync($cfg = null) {
+    if ($cfg === null) $cfg = getConfig();
+    $enabledSources = array_values(array_filter($cfg['sources'], function($s) {
+        return isset($s['enabled']) && $s['enabled'];
+    }));
+    if (count($enabledSources) === 0) {
+        return ['code' => 201, 'data' => null, 'msg' => 'no enabled sources'];
+    }
+    try {
+        $result = RuyiMerger::mergeSources($enabledSources);
+        $channelList = RuyiMerger::buildChannelList($result['merged']);
+        RuyiMerger::writeAll($channelList, $result['epg_url'], $cfg['sources']);
+        RuyiMerger::cleanupFiles($cfg['sources']);
+        return [
+            'code' => 200,
+            'data' => [
+                'channels_count' => count($channelList),
+                'sources_count' => count($enabledSources),
+                'epg_url' => $result['epg_url'],
+                'generated_at' => time(),
+            ],
+            'msg' => 'sync done',
+        ];
+    } catch (Exception $e) {
+        return ['code' => 201, 'data' => null, 'msg' => 'sync error: ' . $e->getMessage()];
+    }
+}
+
+function getAutoSyncInterval($cfg = null) {
+    if ($cfg === null) $cfg = getConfig();
+    if (isset($cfg['settings']['auto_sync_enabled']) && !$cfg['settings']['auto_sync_enabled']) {
+        return 0; // 已禁用定时自动更新
+    }
+    if (isset($cfg['settings']['auto_sync_interval'])) {
+        return intval($cfg['settings']['auto_sync_interval']);
+    }
+    return 3600; // 默认 1 小时
+}
+
+function isStale($cfg = null) {
+    if ($cfg === null) $cfg = getConfig();
+    $interval = getAutoSyncInterval($cfg);
+    if ($interval <= 0) return false;
+    $genTime = isset($cfg['generated_at']) ? intval($cfg['generated_at']) : 0;
+    if ($genTime <= 0) return true;
+    return (time() - $genTime) >= $interval;
+}
+
 if ($action === 'status') {
     $cfg = getConfig();
     $channelFile = __DIR__ . '/channel.json';
@@ -65,28 +113,26 @@ if ($action === 'list') {
 }
 
 if ($action === 'sync') {
+    $res = doSync();
+    jsonOut($res['code'], $res['data'], $res['msg']);
+}
+
+if ($action === 'cron') {
     $cfg = getConfig();
-    $enabledSources = array_values(array_filter($cfg['sources'], function($s) {
-        return isset($s['enabled']) && $s['enabled'];
-    }));
-    if (count($enabledSources) === 0) {
-        jsonOut(201, null, 'no enabled sources');
-    }
-    try {
-        $result = RuyiMerger::mergeSources($enabledSources);
-        $channelList = RuyiMerger::buildChannelList($result['merged']);
-        RuyiMerger::writeAll($channelList, $result['epg_url'], $cfg['sources']);
+    if (!isStale($cfg)) {
         jsonOut(200, [
-            'channels_count' => count($channelList),
-            'sources_count' => count($enabledSources),
-            'epg_url' => $result['epg_url']
-        ], 'sync done');
-    } catch (Exception $e) {
-        jsonOut(201, null, 'sync error: ' . $e->getMessage());
+            'skipped' => true,
+            'generated_at' => isset($cfg['generated_at']) ? intval($cfg['generated_at']) : 0,
+        ], 'not stale, skip sync');
     }
+    $res = doSync($cfg);
+    jsonOut($res['code'], $res['data'], $res['msg']);
 }
 
 if ($action === 'sources') {
+    if (isStale()) {
+        doSync();
+    }
     $chFile = __DIR__ . '/channel.json';
     if (!file_exists($chFile)) {
         jsonOut(201, null, 'channel.json not found, please run sync first');
@@ -134,6 +180,7 @@ if ($action === 'del_source') {
     }));
     if (!$found) jsonOut(201, null, 'source not found');
     saveConfig($cfg);
+    RuyiMerger::cleanupFiles($cfg['sources']);
     jsonOut(200, null, '删除成功');
 }
 

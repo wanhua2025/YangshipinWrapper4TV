@@ -24,12 +24,88 @@ function saveRuyiCfg($cfg) {
 $cfg = getRuyiCfg();
 $action = isset($_GET['act']) ? $_GET['act'] : '';
 
+// ===== 在任何 HTML 输出之前优先处理 ajax 的 check/clean，避免被框架头部污染 =====
+if ($action === 'clean' || $action === 'check') {
+    @set_time_limit(0);
+    @ini_set('max_execution_time', '0');
+    @ini_set('memory_limit', '256M');
+    ignore_user_abort(true);
+
+    $isAjax = isset($_GET['ajax']);
+
+    $channels = [];
+    $chData = [];
+    $channelFile = FCPATH . 'channel.json';
+    if (file_exists($channelFile)) {
+        $chData = json_decode(file_get_contents($channelFile), true);
+        if (is_array($chData) && isset($chData['channels'])) {
+            $channels = $chData['channels'];
+        }
+    }
+    $epgUrl = isset($chData['epg_url']) ? $chData['epg_url'] : (isset($cfg['epg_url']) ? $cfg['epg_url'] : '');
+
+    if (empty($channels)) {
+        $msg = '当前没有频道数据，请先添加订阅源并同步。';
+        if ($isAjax) { header('Content-Type: application/json; charset=utf-8'); echo json_encode(['code'=>201,'msg'=>$msg], JSON_UNESCAPED_UNICODE); exit; }
+        echo "<script>alert('".addslashes($msg)."');location.href='./?ruyi_adm';</script>"; exit;
+    }
+
+    $urlCount = 0;
+    foreach ($channels as $ch) {
+        if (isset($ch['sources']) && is_array($ch['sources'])) $urlCount += count($ch['sources']);
+    }
+
+    try {
+        if ($action === 'check') {
+            $res = RuyiMerger::checkLines($channels, 2);
+            RuyiMerger::writeAll($res['channels'], $epgUrl, $cfg['sources']);
+            $msg = '线路检查完成！共检测 ' . $urlCount . ' 条线路，清理无法播放 ' . $res['removed'] . ' 条，剩余可用 ' . $res['kept'] . ' 条（频道保留）。';
+        } else {
+            $before = count($channels);
+            $cleaned = RuyiMerger::cleanInvalid($channels, 2);
+            $after = count($cleaned);
+            RuyiMerger::writeAll($cleaned, $epgUrl, $cfg['sources']);
+            $msg = '清理完成！共检测 ' . $before . ' 个频道（' . $urlCount . ' 条线路），移除失效频道 ' . ($before - $after) . ' 个，剩余可正常播放 ' . $after . ' 个。';
+        }
+        if ($isAjax) {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-cache, no-store');
+            echo json_encode(['code'=>200,'msg'=>$msg,'channels'=>count($channels),'urls'=>$urlCount], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        echo "<script>alert('".addslashes($msg)."');location.href='./?ruyi_adm';</script>";
+        exit;
+    } catch (Exception $e) {
+        $errMsg = '处理异常: ' . $e->getMessage() . ' (行 ' . $e->getLine() . ')';
+        error_log('[ruyi ' . $action . '] ' . $errMsg);
+        if ($isAjax) { header('Content-Type: application/json; charset=utf-8'); echo json_encode(['code'=>500,'msg'=>$errMsg], JSON_UNESCAPED_UNICODE); exit; }
+        echo "<script>alert('".addslashes($errMsg)."');location.href='./?ruyi_adm';</script>";
+        exit;
+    }
+}
+
+$autoSyncEnabled = isset($cfg['settings']['auto_sync_enabled']) ? $cfg['settings']['auto_sync_enabled'] : true;
+$autoSyncIntervalSec = isset($cfg['settings']['auto_sync_interval']) ? intval($cfg['settings']['auto_sync_interval']) : 3600;
+$autoSyncIntervalMin = $autoSyncIntervalSec > 0 ? intval($autoSyncIntervalSec / 60) : 60;
+
 if ($action === 'sync') {
     $enabled = array_filter($cfg['sources'], function($s) { return isset($s['enabled']) && $s['enabled']; });
     $result = RuyiMerger::mergeSources($enabled);
     $channelList = RuyiMerger::buildChannelList($result['merged']);
     RuyiMerger::writeAll($channelList, $result['epg_url'], $cfg['sources']);
+    RuyiMerger::cleanupFiles($cfg['sources']);
     echo "<script>alert('同步完成！频道数：".count($channelList)."');location.href='./?ruyi_adm';</script>";
+    exit;
+}
+
+if ($action === 'save_settings') {
+    if (!isset($cfg['settings']) || !is_array($cfg['settings'])) $cfg['settings'] = [];
+    $cfg['settings']['auto_sync_enabled'] = isset($_POST['auto_sync_enabled']) ? true : false;
+    $minutes = isset($_POST['auto_sync_interval']) ? intval($_POST['auto_sync_interval']) : 60;
+    if ($minutes < 1) $minutes = 60;
+    $cfg['settings']['auto_sync_interval'] = $minutes * 60;
+    saveRuyiCfg($cfg);
+    echo "<script>alert('定时更新设置已保存！');location.href='./?ruyi_adm';</script>";
     exit;
 }
 
@@ -53,6 +129,7 @@ if ($action === 'del') {
     $id = $_GET['id'];
     $cfg['sources'] = array_values(array_filter($cfg['sources'], function($s) use ($id) { return $s['id'] !== $id; }));
     saveRuyiCfg($cfg);
+    RuyiMerger::cleanupFiles($cfg['sources']);
     echo "<script>location.href='./?ruyi_adm';</script>";
     exit;
 }
@@ -152,6 +229,22 @@ if (file_exists(FCPATH . 'channel.json')) {
 <div class="row">
     <div class="col-12">
         <div class="card">
+            <div class="card-header font-weight-bold"><i class="mdi mdi-clock-outline"></i> 定时更新设置</div>
+            <div class="card-body">
+                <form method="post" action="./?ruyi_adm&act=save_settings" class="form-inline">
+                    <label class="mr-3 mb-2"><input type="checkbox" name="auto_sync_enabled" value="1" <?php echo $autoSyncEnabled ? 'checked' : ''; ?>> 启用定时自动更新</label>
+                    <label class="mr-3 mb-2">更新间隔 <input type="number" name="auto_sync_interval" class="form-control form-control-sm mx-1" value="<?php echo $autoSyncIntervalMin; ?>" min="1" style="width:90px"> 分钟</label>
+                    <button type="submit" class="btn btn-sm btn-primary mb-2"><i class="mdi mdi-content-save"></i> 保存设置</button>
+                </form>
+                <div class="text-muted small mt-1">启用后，系统会在订阅源数据过期时自动根据订阅源列表重新生成 <code>interface.m3u</code>、<code>txt</code>、<code>channel.json</code> 文件；也可配置服务器计划任务（cron）定时访问 <code>/ruyi/ruyi_api.php?action=cron</code> 触发更新。</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="font-weight-bold">订阅源列表</span>
                 <button class="btn btn-sm btn-success" data-toggle="modal" data-target="#addModal"><i class="mdi mdi-plus"></i> 添加远程源</button>
@@ -217,6 +310,8 @@ if (file_exists($channelFile)) {
             <div class="card-header font-weight-bold d-flex justify-content-between align-items-center">
                 <span>当前线路列表（共 <?php echo count($channels); ?> 个频道）</span>
                 <div>
+                    <a href="javascript:void(0)" class="btn btn-sm btn-warning" onclick="return ruyiRun('check','将逐条检测所有线路连接，清理无法播放的线路（保留频道），耗时较长，确认继续？');"><i class="mdi mdi-link-variant-off"></i> 线路检查</a>
+                    <a href="javascript:void(0)" class="btn btn-sm btn-danger" onclick="return ruyiRun('clean','将逐个检测所有线路（连接超时 / 无法访问 / 无法正常播放），失效节目将被移除，耗时较长，确认继续？');"><i class="mdi mdi-broom"></i> 一键清理失效节目</a>
                     <a href="./?ruyi_adm&act=sync" class="btn btn-sm btn-primary"><i class="mdi mdi-sync"></i> 同步更新</a>
                 </div>
             </div>
@@ -241,11 +336,11 @@ if (file_exists($channelFile)) {
                                 <td><?php echo htmlspecialchars(isset($ch['name'])?$ch['name']:'未知'); ?></td>
                                 <td>
                                     <?php
-                                    $urls = isset($ch['urls']) ? $ch['urls'] : [];
+                                    $urls = isset($ch['sources']) ? $ch['sources'] : [];
                                     if (!empty($urls)) {
                                         foreach ($urls as $ui => $u) {
                                             $label = '线路' . ($ui+1);
-                                            if (isset($u['from'])) $label = $u['from'];
+                                            if (isset($u['source_id'])) $label = $u['source_id'];
                                             $urlStr = isset($u['url']) ? $u['url'] : '';
                                             echo '<span class="badge badge-info mr-1" title="'.htmlspecialchars($urlStr).'">'.$label.'</span> ';
                                         }
@@ -287,6 +382,7 @@ if (file_exists($channelFile)) {
                     <tr><td><code>/ruyi/ruyi.json</code></td><td>订阅源配置元信息</td></tr>
                     <tr><td><code>/ruyi/ruyi_api.php?action=sources</code></td><td>自动缓存的频道列表（同 channel.json，首次访问会触发同步）</td></tr>
                     <tr><td><code>/ruyi/ruyi_api.php?action=sync</code></td><td>触发同步所有订阅源并重建输出文件</td></tr>
+                    <tr><td><code>/ruyi/ruyi_api.php?action=cron</code></td><td>定时同步接口（供服务器 cron / 监控定时调用，自动重建输出文件并清理缓存）</td></tr>
                 </table>
             </div>
         </div>
@@ -333,3 +429,60 @@ if (file_exists($channelFile)) {
         </div>
     </div>
 </div>
+
+<script>
+function ruyiShowBox(title, contentHtml, isError) {
+    var old = document.getElementById('ruyiModalBox');
+    if (old) old.remove();
+    var box = document.createElement('div');
+    box.id = 'ruyiModalBox';
+    box.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);z-index:999999;display:flex;align-items:center;justify-content:center;';
+    box.innerHTML = '<div style="background:#fff;width:520px;max-width:92%;border-radius:8px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.3);">'
+        + '<div style="background:' + (isError ? '#dc3545' : '#0d6efd') + ';color:#fff;padding:12px 16px;font-weight:bold;font-size:15px;">' + title + '</div>'
+        + '<div style="padding:16px;max-height:55vh;overflow:auto;font-size:13px;line-height:1.6;">' + contentHtml + '</div>'
+        + '<div style="padding:10px 16px;background:#f8f9fa;text-align:right;border-top:1px solid #eee;">'
+        + '<button onclick="document.getElementById(\'ruyiModalBox\').remove()" class="btn btn-sm btn-secondary">关闭</button>'
+        + '</div></div>';
+    document.body.appendChild(box);
+}
+function ruyiRun(act, confirmMsg) {
+    if (!confirm(confirmMsg)) return false;
+    var loadingHtml = '<div id="ruyiLoading" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:99999;display:flex;align-items:center;justify-content:center;">'
+        + '<div style="background:#fff;padding:30px 40px;border-radius:8px;text-align:center;max-width:85%;">'
+        + '<div class="spinner-border text-primary" style="width:3rem;height:3rem;" role="status"></div>'
+        + '<div style="margin-top:15px;font-size:15px;color:#333;">正在检测线路，请稍候...</div>'
+        + '<div style="margin-top:6px;font-size:12px;color:#999;">已启用并发探测，通常几十秒内完成，请勿关闭页面</div>'
+        + '</div></div>';
+    $('body').append(loadingHtml);
+    $.ajax({
+        url: './?ruyi_adm&act=' + act + '&ajax=1',
+        type: 'GET',
+        dataType: 'text',
+        timeout: 180000,
+        success: function(raw) {
+            $('#ruyiLoading').remove();
+            var res = null;
+            try { res = JSON.parse(raw); } catch(e) {}
+            if (res && res.msg) {
+                if (res.code === 200) {
+                    ruyiShowBox('完成', '<div style="color:#198754;">' + res.msg + '</div>', false);
+                    setTimeout(function(){ location.reload(); }, 1500);
+                } else {
+                    ruyiShowBox('提示', res.msg, true);
+                }
+            } else {
+                ruyiShowBox('返回异常', '服务器返回了非 JSON 内容，可能是 PHP 错误页。<br><br><b>响应片段：</b><br><pre style="background:#f4f4f4;padding:10px;border-radius:4px;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto;">' + $('<div>').text(raw.substring(0, 1500)).html() + '</pre>', true);
+            }
+        },
+        error: function(xhr, status, err) {
+            $('#ruyiLoading').remove();
+            var detail = '状态: ' + status + '<br>错误: ' + (err || '(无)') + '<br>HTTP状态码: ' + xhr.status + ' ' + xhr.statusText;
+            if (xhr.responseText) {
+                detail += '<br><br><b>响应内容（可选中复制）：</b><br><pre style="background:#f4f4f4;padding:10px;border-radius:4px;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto;">' + $('<div>').text(xhr.responseText.substring(0, 2000)).html() + '</pre>';
+            }
+            ruyiShowBox('请求失败', detail, true);
+        }
+    });
+    return false;
+}
+</script>

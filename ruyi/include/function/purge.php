@@ -18,7 +18,7 @@ function purge($string,$trim = true,$filter = true,$force = 0, $strip = FALSE) {
 		);
 		$string = preg_replace($farr,'',$string);
 	}
-	!defined('MAGIC_QUOTES_GPC') && define('MAGIC_QUOTES_GPC', get_magic_quotes_gpc());
+	!defined('MAGIC_QUOTES_GPC') && define('MAGIC_QUOTES_GPC', (function_exists('get_magic_quotes_gpc') && get_magic_quotes_gpc()));
 	if(!MAGIC_QUOTES_GPC || $force) {
 		if(is_array($string)) {
 			foreach($string as $key => $val) {

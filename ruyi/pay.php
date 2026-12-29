@@ -12,7 +12,7 @@ function SafeFilter (&$arr) {
     if (is_array($arr)) {
        foreach ($arr as $key => $value) {
            if(!is_array($value)){
-                if (!get_magic_quotes_gpc()) {
+                if (!function_exists('get_magic_quotes_gpc') || !get_magic_quotes_gpc()) {
                     $value=addslashes($value);
                 }
                 $value=preg_replace($ra,'',$value);
