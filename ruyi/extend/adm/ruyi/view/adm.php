@@ -87,10 +87,14 @@ if ($action === 'clean' || $action === 'check') {
 $autoSyncEnabled = isset($cfg['settings']['auto_sync_enabled']) ? $cfg['settings']['auto_sync_enabled'] : true;
 $autoSyncIntervalSec = isset($cfg['settings']['auto_sync_interval']) ? intval($cfg['settings']['auto_sync_interval']) : 3600;
 $autoSyncIntervalMin = $autoSyncIntervalSec > 0 ? intval($autoSyncIntervalSec / 60) : 60;
+$connectTimeout = isset($cfg['settings']['connect_timeout']) ? intval($cfg['settings']['connect_timeout']) : 8;
+if ($connectTimeout < 1) $connectTimeout = 8;
 
 if ($action === 'sync') {
+    @set_time_limit(0);
+    @ini_set('max_execution_time', '0');
     $enabled = array_filter($cfg['sources'], function($s) { return isset($s['enabled']) && $s['enabled']; });
-    $result = RuyiMerger::mergeSources($enabled);
+    $result = RuyiMerger::mergeSources($enabled, $connectTimeout);
     $channelList = RuyiMerger::buildChannelList($result['merged']);
     RuyiMerger::writeAll($channelList, $result['epg_url'], $cfg['sources']);
     RuyiMerger::cleanupFiles($cfg['sources']);
@@ -104,6 +108,10 @@ if ($action === 'save_settings') {
     $minutes = isset($_POST['auto_sync_interval']) ? intval($_POST['auto_sync_interval']) : 60;
     if ($minutes < 1) $minutes = 60;
     $cfg['settings']['auto_sync_interval'] = $minutes * 60;
+    $timeout = isset($_POST['connect_timeout']) ? intval($_POST['connect_timeout']) : 8;
+    if ($timeout < 1) $timeout = 8;
+    if ($timeout > 60) $timeout = 60;
+    $cfg['settings']['connect_timeout'] = $timeout;
     saveRuyiCfg($cfg);
     echo "<script>alert('定时更新设置已保存！');location.href='./?ruyi_adm';</script>";
     exit;
@@ -173,6 +181,25 @@ if (file_exists(FCPATH . 'channel.json')) {
     $ch = json_decode(file_get_contents(FCPATH . 'channel.json'), true);
     if (is_array($ch)) { $channelCount = isset($ch['channels']) ? count($ch['channels']) : 0; $genTime = isset($ch['generated_at']) ? $ch['generated_at'] : 0; }
 }
+
+// 定时自动同步：无动作访问本页时，若数据已过期且启用了自动同步，则自动触发一次同步
+if ($action === '' && $autoSyncEnabled && count($cfg['sources']) > 0 && (time() - $genTime) >= $autoSyncIntervalSec) {
+    @set_time_limit(0);
+    @ini_set('max_execution_time', '0');
+    try {
+        $enabled = array_filter($cfg['sources'], function($s) { return isset($s['enabled']) && $s['enabled']; });
+        if (!empty($enabled)) {
+            $result = RuyiMerger::mergeSources($enabled, $connectTimeout);
+            $channelList = RuyiMerger::buildChannelList($result['merged']);
+            RuyiMerger::writeAll($channelList, $result['epg_url'], $cfg['sources']);
+            RuyiMerger::cleanupFiles($cfg['sources']);
+            $channelCount = count($channelList);
+            $genTime = time();
+        }
+    } catch (Exception $e) {
+        error_log('[ruyi auto-sync] ' . $e->getMessage());
+    }
+}
 ?>
 
 <div class="row">
@@ -232,11 +259,18 @@ if (file_exists(FCPATH . 'channel.json')) {
             <div class="card-header font-weight-bold"><i class="mdi mdi-clock-outline"></i> 定时更新设置</div>
             <div class="card-body">
                 <form method="post" action="./?ruyi_adm&act=save_settings" class="form-inline">
-                    <label class="mr-3 mb-2"><input type="checkbox" name="auto_sync_enabled" value="1" <?php echo $autoSyncEnabled ? 'checked' : ''; ?>> 启用定时自动更新</label>
-                    <label class="mr-3 mb-2">更新间隔 <input type="number" name="auto_sync_interval" class="form-control form-control-sm mx-1" value="<?php echo $autoSyncIntervalMin; ?>" min="1" style="width:90px"> 分钟</label>
+                    <label class="mr-3 mb-2"><input type="checkbox" name="auto_sync_enabled" value="1" <?php echo $autoSyncEnabled ? 'checked' : ''; ?>> 启用定时自动同步</label>
+                    <label class="mr-3 mb-2">同步间隔 <input type="number" name="auto_sync_interval" class="form-control form-control-sm mx-1" value="<?php echo $autoSyncIntervalMin; ?>" min="1" style="width:90px"> 分钟</label>
+                    <label class="mr-3 mb-2">下载超时 <input type="number" name="connect_timeout" class="form-control form-control-sm mx-1" value="<?php echo $connectTimeout; ?>" min="1" max="60" style="width:80px"> 秒</label>
                     <button type="submit" class="btn btn-sm btn-primary mb-2"><i class="mdi mdi-content-save"></i> 保存设置</button>
                 </form>
-                <div class="text-muted small mt-1">启用后，系统会在订阅源数据过期时自动根据订阅源列表重新生成 <code>interface.m3u</code>、<code>txt</code>、<code>channel.json</code> 文件；也可配置服务器计划任务（cron）定时访问 <code>/ruyi/ruyi_api.php?action=cron</code> 触发更新。</div>
+                <div class="text-muted small mt-1">
+                    启用后，系统会在订阅源数据过期时自动重新拉取订阅源并合并生成 <code>interface.m3u</code>、<code>txt</code>、<code>channel.json</code> 文件；
+                    也可配置服务器计划任务（cron）定时访问 <code>/ruyi/ruyi_api.php?action=cron</code> 触发更新。
+                    <?php if ($autoSyncEnabled && $genTime > 0): ?>
+                    <span class="d-block mt-1">上次同步：<?php echo date('Y-m-d H:i:s', $genTime); ?>，下次自动同步时间：<?php echo date('Y-m-d H:i:s', $genTime + $autoSyncIntervalSec); ?></span>
+                    <?php endif; ?>
+                </div>
             </div>
         </div>
     </div>

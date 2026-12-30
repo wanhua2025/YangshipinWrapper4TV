@@ -34,7 +34,9 @@ function doSync($cfg = null) {
         return ['code' => 201, 'data' => null, 'msg' => 'no enabled sources'];
     }
     try {
-        $result = RuyiMerger::mergeSources($enabledSources);
+        $timeout = isset($cfg['settings']['connect_timeout']) ? intval($cfg['settings']['connect_timeout']) : 8;
+        if ($timeout < 1) $timeout = 8;
+        $result = RuyiMerger::mergeSources($enabledSources, $timeout);
         $channelList = RuyiMerger::buildChannelList($result['merged']);
         RuyiMerger::writeAll($channelList, $result['epg_url'], $cfg['sources']);
         RuyiMerger::cleanupFiles($cfg['sources']);

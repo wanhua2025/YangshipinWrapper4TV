@@ -24,13 +24,13 @@ class RuyiMerger {
         return ['ok' => false, 'code' => $httpCode, 'error' => $error];
     }
 
-    public static function mergeSources($sources) {
+    public static function mergeSources($sources, $timeout = 10) {
         $merged = [];
         $epgUrl = '';
         foreach ($sources as $source) {
             $content = '';
             if ($source['type'] === 'remote') {
-                $result = self::fetchSource($source['url']);
+                $result = self::fetchSource($source['url'], $timeout);
                 if (!$result['ok']) continue;
                 $content = $result['content'];
                 @file_put_contents(self::basePath() . 'feeds/' . $source['id'] . '.txt', $content);

@@ -5,10 +5,22 @@ android {
         applicationId "com.lwtdzh.yangshipinwrapper4tv"
         minSdkVersion 19
         targetSdkVersion 30
-        versionCode 16
-        versionName "2.13"
+        versionCode 17
+        versionName "2.3"
         multiDexEnabled true
-        ndk { abiFilters "armeabi", "armeabi-v7a", "arm64-v8a", "x86", "x86_64" }
+        // 目标设备是 ARM 盒子；x86 仅保留用于模拟器调试（x86_64 模拟器的 abilist 含 x86，可直接跑）。
+        // 去掉 x86_64 与已废弃的 armeabi：armeabi-v7a 完全覆盖 armeabi，x86_64 盒子极少见。
+        ndk { abiFilters "armeabi-v7a", "arm64-v8a", "x86" }
+    }
+    packagingOptions {
+        // 这三个库来自 player 模块的 jniLibs，但：
+        // 1. Java 层没有任何 System.loadLibrary / IjkLibLoader 引用它们
+        // 2. readelf 确认 libplayer / libijkffmpeg / libijksdl 的 NEEDED 都不含它们
+        // 3. libxl_thunder_sdk 依赖 libxl_stat，两者一起排除
+        // 排除后 APK 体积下降约 8MB/ABI，同时收窄崩溃面。
+        exclude 'lib/**/libp2p.so'
+        exclude 'lib/**/libxl_stat.so'
+        exclude 'lib/**/libxl_thunder_sdk.so'
     }
     signingConfigs {
         release {

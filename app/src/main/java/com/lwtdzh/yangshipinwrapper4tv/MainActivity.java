@@ -52,6 +52,7 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
+import android.widget.Space;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -136,6 +137,45 @@ public class MainActivity extends Activity {
     private static final String PREF_AUTO_START = "auto_start_on_boot";
     // 旧版本遗留键，已不再使用，启动时清理
     private static final String PREF_LEGACY_M3U_CACHE = "cached_m3u";
+    // 引擎崩溃记忆：进程异常死亡后，下次启动据此跳过问题引擎，避免反复闪退
+    private static final String PREF_IJK_CRASHED = "ijk_native_crashed";
+    private static final String PREF_EXO_HW_FAILED = "exo_hw_decode_failed";
+    // ExoPlayer 整条链路（含系统 MediaCodec）在本机已被证实会 native 崩溃，
+    // 拉黑后自动改用 IJK，避免同一崩溃点无限重启。
+    private static final String PREF_EXO_CRASHED = "exo_engine_crashed";
+    private static final String PREF_LAST_ENGINE = "last_playback_engine";
+    private static final String PREF_SESSION_ALIVE = "playback_session_alive";
+    private static final String PREF_LAST_CRASH = "last_crash_summary";
+    // 连续异常退出次数：单次被杀（force-stop / 低内存）不足以判定引擎崩溃，
+    // 连续多次且期间从未成功渲染首帧才拉黑，避免误伤主力引擎。
+    private static final String PREF_ABNORMAL_EXIT_COUNT = "abnormal_exit_count";
+    // ExoPlayer 单独计数：IJK 与 ExoPlayer 在同一台设备上可能交替使用，
+    // 共用一个计数会让"各崩一次"被误判为同一引擎连续崩溃。
+    private static final String PREF_EXO_ABNORMAL_EXIT_COUNT = "exo_abnormal_exit_count";
+    private static final int ABNORMAL_EXIT_THRESHOLD = 2;
+    private static final String ENGINE_IJK = "ijk";
+    private static final String ENGINE_EXO = "exo";
+    // 第三方注入的 OMX 组件：Android 5.1 的 ACodec 对其非法 eEncoding 直接 assert，
+    // 导致整个进程 SIGILL（Java 层无法捕获）。选用这类组件等于让进程随时可能死亡。
+    private static final String UNSAFE_CODEC_PREFIX = "OMX.ffmpeg.";
+    // 解码器黑名单：实测在本机导致解码失败或崩溃的组件名，重启后由 MediaCodecSelector 跳过。
+    private static final String PREF_CODEC_BLACKLIST = "codec_blacklist";
+    // 切台预加载：播放稳定后预取下一频道的播放列表，切台时直接命中内存缓存。
+    private static final String PREF_PREFETCH_ENABLED = "prefetch_enabled";
+    private static final long PREFETCH_DELAY_MS = 2500;
+    private static final long PREFETCH_TTL_MS = 60 * 1000;
+    private static final int PREFETCH_MAX_BYTES = 512 * 1024;
+    // 播放错误分级：不同类别对应不同处置，避免"一刀切重试 + 换线路"。
+    private static final int ERR_UNKNOWN = 0;
+    private static final int ERR_NETWORK = 1;
+    private static final int ERR_DECODE = 2;
+    private static final int ERR_SOURCE_DEAD = 3;
+    private static final int ERR_NO_VIDEO_TRACK = 4;
+    private static final int ERR_BEHIND_LIVE = 5;
+    private static final int ERR_PLAYLIST_STUCK = 6;
+    // 崩溃日志上报：把上次会话的崩溃摘要与设备信息提交到服务端，用于远程定位无设备问题。
+    private static final String PREF_CRASH_REPORTED = "crash_reported_digest";
+    private static final String CRASH_LOG_ACT = "app_log_upload";
     private static final String PLAYBACK_MODE_AUTO = "auto";
     private static final String PLAYBACK_MODE_HW = "hw";
     private static final String PLAYBACK_MODE_SW = "sw";
@@ -151,6 +191,15 @@ public class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private static boolean sVideoDecodeFailed = false;
     private static boolean sIjkCrashed = false;
+    // ExoPlayer 硬解在该设备上已确认失败，降级为 FFmpeg 软解
+    private static boolean sExoHardwareFailed = false;
+    // ExoPlayer 链路在本机已确认会 native 崩溃，需整体改用 IJK
+    private static boolean sExoCrashed = false;
+    // 视频尺寸限制已放宽过一次后不再重复尝试，避免降级循环
+    private boolean mVideoSizeLimitRelaxed = false;
+    // 频道列表结构版本号：parseM3u8 改变列表时自增，
+    // 供延迟重试任务校验自己是否已经过期。
+    private int channelListVersion = 0;
     private static final long MENU_AUTO_HIDE_MS = 15000;
     private static final long BLACK_SCREEN_CHECK_DELAY = 4000;
     // 等首帧起播稳定后再低速后台探测，避免与解码争抢 CPU 和网络。
@@ -291,6 +340,21 @@ public class MainActivity extends Activity {
     private static final int MAX_PLAYLIST_STUCK_RETRY = 10;
     private int mSingleLineRetryCount = 0;
     private static final int MAX_SINGLE_LINE_RETRY = 2;
+    // 统一重试槽位：同一时刻只允许一个延迟重试在排队，避免多类重试链并发造成重试风暴。
+    private Runnable mPendingRetryRunnable = null;
+    private long mPendingRetryToken = 0;
+    // 解码器黑名单（内存镜像，buildSafeMediaCodecSelector 每次查询都要读，不能走 prefs IO）
+    private static final Set<String> sCodecBlacklist = new HashSet<>();
+    // 最近一次为视频轨选中的解码器名，供解码失败时写入黑名单
+    private volatile String mLastVideoCodecName = null;
+    // 切台预加载缓存：url -> 播放列表字节 + 写入时间。仅保留一条，避免占用低配设备内存。
+    private static volatile String sPrefetchUrl = null;
+    private static volatile byte[] sPrefetchBody = null;
+    private static volatile long sPrefetchTime = 0;
+    private volatile boolean mPrefetchRunning = false;
+    private boolean mPrefetchEnabled = true;
+    // 本次起播是否已报告过"无视频轨道"，避免 onTracksChanged 多次回调重复触发降级
+    private boolean mNoVideoTrackReported = false;
     private int menuPage = MENU_PAGE_CHANNELS;
     private boolean autoStartOnBoot = false;
     private int bridgeAttempts = 0;
@@ -405,6 +469,11 @@ public class MainActivity extends Activity {
         installTlsCompatIfNeeded();
         preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
         purgeLegacyCacheIfPresent();
+        // 必须在 applyPlaybackModeToPlayerEngine 之前恢复崩溃黑名单
+        restoreCrashMemory();
+        restoreCodecBlacklist();
+        installCrashRecorder();
+        mPrefetchEnabled = preferences.getBoolean(PREF_PREFETCH_ENABLED, true);
         touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
         playbackMode = preferences.getString(PREF_PLAYBACK_MODE, PLAYBACK_MODE_AUTO);
         if (!PLAYBACK_MODE_SW.equals(playbackMode) && !PLAYBACK_MODE_AUTO.equals(playbackMode)) {
@@ -424,6 +493,8 @@ public class MainActivity extends Activity {
         initExoPlayer();
         loadM3uList();
         initRuyi();
+        // 上报上次会话遗留的崩溃摘要（放在 initRuyi 之后，此时设备标识已可用）
+        reportPendingCrashLog();
         centerModule = new CenterModule(this, ruyiApi, root);
         showOverlay("加载中...", true);
         updateStatus();
@@ -954,9 +1025,12 @@ public class MainActivity extends Activity {
                     com.google.android.exoplayer2.video.VideoRendererEventListener eventListener,
                     long allowedVideoJoiningTimeMs,
                     java.util.ArrayList<com.google.android.exoplayer2.Renderer> out) {
-                boolean skipMediaCodec = Build.VERSION.SDK_INT < 21 && sVideoDecodeFailed;
+                // API 19 用 sVideoDecodeFailed；5.0+ 用 sExoHardwareFailed（硬解在该设备已确认失败）
+                boolean skipMediaCodec = Build.VERSION.SDK_INT < 21
+                        ? sVideoDecodeFailed
+                        : sExoHardwareFailed;
                 if (skipMediaCodec) {
-                    Log.i(TAG, "skip_mediacodec_video_renderer_on_api19_decode_failed_use_ffmpeg");
+                    Log.i(TAG, "skip_mediacodec_video_renderer_use_ffmpeg sdk=" + Build.VERSION.SDK_INT);
                 } else {
                     try {
                         super.buildVideoRenderers(context, extensionRendererMode, mediaCodecSelector,
@@ -986,6 +1060,7 @@ public class MainActivity extends Activity {
         };
         renderersFactory.setEnableDecoderFallback(true);
         renderersFactory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
+        renderersFactory.setMediaCodecSelector(buildSafeMediaCodecSelector());
         try {
             java.lang.reflect.Field f = DefaultRenderersFactory.class.getDeclaredField("allowedVideoJoiningTimeMs");
             f.setAccessible(true);
@@ -1002,22 +1077,29 @@ public class MainActivity extends Activity {
                 Log.d(TAG, "exo_async_queue_not_available: " + t.getMessage());
                 renderersFactory.forceDisableMediaCodecAsynchronousQueueing();
             }
-        } else {
+        } else if (needsSyncCodecQueue()) {
             renderersFactory.forceDisableMediaCodecAsynchronousQueueing();
             try {
                 renderersFactory.experimentalSetSynchronizeCodecInteractionsWithQueueingEnabled(true);
             } catch (Throwable ignored) {}
-            Log.i(TAG, "exo_force_sync_codec_queue_pre_android9 sdk=" + Build.VERSION.SDK_INT);
+            Log.i(TAG, "exo_force_sync_codec_queue_whitelisted sdk=" + Build.VERSION.SDK_INT
+                    + " model=" + Build.MODEL + " hardware=" + Build.HARDWARE);
+        } else {
+            Log.i(TAG, "exo_default_codec_queue sdk=" + Build.VERSION.SDK_INT
+                    + " model=" + Build.MODEL + " hardware=" + Build.HARDWARE);
         }
 
         long totalMemBytes = java.lang.Runtime.getRuntime().maxMemory();
         int cpuCount = Runtime.getRuntime().availableProcessors();
         // 1GB 盒子常见 256MB Dalvik 堆；双核及以下也按低配策略限制缓冲和分辨率。
-        boolean isLowMemDevice = (totalMemBytes > 0 && totalMemBytes <= 256 * 1024 * 1024)
-                || cpuCount <= 2;
+        boolean isLowMemDevice = isLowMemDevice();
+        // 视频尺寸上限：低配设备锁 720P。若该限制已确认排除了可用轨道（降级链第 1 级），
+        // 就不再限制，避免只提供 1080P 的频道出现"有声音无画面"。
+        boolean limitVideoSize = isLowMemDevice && !mVideoSizeLimitRelaxed;
         boolean isAndroid9Plus = Build.VERSION.SDK_INT >= 28;
         Log.i(TAG, "exo_mem_total=" + (totalMemBytes / (1024 * 1024)) + "MB lowMem=" + isLowMemDevice
-                + " cpu=" + cpuCount + " android9Plus=" + isAndroid9Plus);
+                + " cpu=" + cpuCount + " android9Plus=" + isAndroid9Plus
+                + " limitVideoSize=" + limitVideoSize);
         int minBuf, maxBuf, bufPlayback, bufRebuf;
         if (isLowMemDevice) {
             minBuf = 5000;
@@ -1042,13 +1124,14 @@ public class MainActivity extends Activity {
                     trackSelector.buildUponParameters()
                             // 低配设备最高锁定到 720P，避免自适应从低码率起播造成首屏模糊，
                             // 同时防止 1080P/4K 轨道拖垮软解或老款硬解。
-                            .setMaxVideoSize(isLowMemDevice ? 1280 : Integer.MAX_VALUE,
-                                    isLowMemDevice ? 720 : Integer.MAX_VALUE)
-                            .setForceHighestSupportedBitrate(isLowMemDevice)
+                            .setMaxVideoSize(limitVideoSize ? 1280 : Integer.MAX_VALUE,
+                                    limitVideoSize ? 720 : Integer.MAX_VALUE)
+                            .setForceHighestSupportedBitrate(limitVideoSize)
                             .setPreferredTextLanguage(null)
                             .setRendererDisabled(com.google.android.exoplayer2.C.TRACK_TYPE_TEXT, true)
                             .build());
-            Log.i(TAG, "exo_trackSelector_configured lowMem=" + isLowMemDevice);
+            Log.i(TAG, "exo_trackSelector_configured lowMem=" + isLowMemDevice
+                    + " limitVideoSize=" + limitVideoSize);
         } catch (Throwable t) {
             Log.d(TAG, "exo_trackSelector_config_failed: " + t.getMessage());
         }
@@ -1059,18 +1142,9 @@ public class MainActivity extends Activity {
                 .build();
         try { exoPlayer.setForegroundMode(true); } catch (Throwable ignored) {}
         exoPlayer.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT);
-        if (isAndroid9Plus) {
-            try {
-                java.lang.reflect.Method m = ExoPlayer.class.getMethod(
-                        "setExperimentalCpuAffinityMode", int.class);
-                int perfMode = Class.forName("com.google.android.exoplayer2.util.CpuAffinityProvider")
-                        .getField("AFFINITY_MODE_PERFORMANCE").getInt(null);
-                m.invoke(exoPlayer, perfMode);
-                Log.i(TAG, "exo_android9_cpu_affinity_performance_set");
-            } catch (Throwable t) {
-                Log.d(TAG, "exo_cpu_affinity_not_available");
-            }
-        }
+        // 注：原此处有一段通过反射调用 setExperimentalCpuAffinityMode 的代码。
+        // 字节码校验确认 ExoPlayer 2.19.1 既没有该方法，也不存在 CpuAffinityProvider 类，
+        // 该段永远抛异常后被吞掉，属于死代码，已移除。
         playerView.setPlayer(exoPlayer);
         // 确保playerView已经添加到root
         if (playerView.getParent() == null) {
@@ -1119,6 +1193,7 @@ public class MainActivity extends Activity {
                 }
                 overlayText.setVisibility(View.GONE);
                 handler.removeCallbacks(hideOverlayRunnable);
+                resetAbnormalExitCount();
                 Log.i(TAG, "exo_first_frame_rendered");
             }
 
@@ -1129,135 +1204,230 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onTracksChanged(com.google.android.exoplayer2.Tracks tracks) {
+                if (tracks == null || tracks.isEmpty()) return;
+                boolean hasVideo = tracks.containsType(com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO);
+                boolean videoSupported = tracks.isTypeSupportedOrEmpty(
+                        com.google.android.exoplayer2.C.TRACK_TYPE_VIDEO);
+                // 只有"存在视频轨但全部无法解码"才算问题。纯音频流（hasVideo=false）
+                // 不是错误，不能因此触发降级或换线路。
+                if (!hasVideo || videoSupported) return;
+                if (mNoVideoTrackReported) {
+                    Log.i(TAG, "exo_no_video_track_already_handled");
+                    return;
+                }
+                mNoVideoTrackReported = true;
+                Log.w(TAG, "exo_no_video_track hasVideo=" + hasVideo
+                        + " supported=" + videoSupported);
+                handlePlaybackError(ERR_NO_VIDEO_TRACK, false);
+            }
+
+            @Override
             public void onPlayerError(PlaybackException error) {
                 Log.e(TAG, "exo_player_error videoRendered=" + mVideoRendered + " audioRendered=" + mAudioRendered, error);
                 handler.removeCallbacks(blackscreenCheckRunnable);
                 mBlackscreenDetectInProgress = false;
-                boolean isVideoDecodeError = false;
-                boolean isBehindLiveWindow = false;
-                boolean isPlaylistStuck = false;
-                Throwable cause = error;
-                int depth = 0;
-                while (cause != null) {
-                    String cn = cause.getClass().getName();
-                    Log.e(TAG, "exo_error_cause[" + depth + "]=" + cn);
-                    if (cn.contains("MediaCodecVideoDecoderException") || cn.contains("MediaCodecDecoderException")) {
-                        isVideoDecodeError = true;
-                        break;
-                    }
-                    if (cn.contains("BehindLiveWindowException")) {
-                        isBehindLiveWindow = true;
-                    }
-                    if (cn.contains("PlaylistStuckException")) {
-                        isPlaylistStuck = true;
-                    }
-                    cause = cause.getCause();
-                    depth++;
-                }
-                Log.e(TAG, "exo_error_flags videoDecode=" + isVideoDecodeError + " behindLive=" + isBehindLiveWindow + " playlistStuck=" + isPlaylistStuck);
-                if (isPlaylistStuck) {
-                    mPlaylistStuckRetryCount++;
-                    mPlaybackRecoverCount = 0;
-                    if (mPlaylistStuckRetryCount <= MAX_PLAYLIST_STUCK_RETRY) {
-                        Log.w(TAG, "hls_playlist_stuck_retry=" + mPlaylistStuckRetryCount + "/" + MAX_PLAYLIST_STUCK_RETRY);
-                        handler.postDelayed(new Runnable() {
-                            @Override public void run() { playCurrentWithExo(); }
-                        }, 1500);
-                    } else {
-                        Log.w(TAG, "playlist_stuck_exhausted switch_line_or_maintenance");
-                        mPlaylistStuckRetryCount = 0;
-                        boolean switched = switchToNextLine(true);
-                        if (!switched) {
-                            Channel ch = channels.get(currentIndex);
-                            if (ch.lines.size() <= 1) {
-                                mSingleLineRetryCount++;
-                                if (mSingleLineRetryCount <= MAX_SINGLE_LINE_RETRY) {
-                                    handler.postDelayed(new Runnable() {
-                                        @Override public void run() { playCurrentWithExo(); }
-                                    }, 2000);
-                                } else {
-                                    showCenterMessage("本线路临时维护中......", 0);
-                                }
-                            } else {
-                                showCenterMessage("本线路临时维护中......", 0);
-                            }
-                        }
-                    }
-                    return;
-                }
-                if (isVideoDecodeError) {
-                    Log.w(TAG, "exo_video_decode_error_switch_to_ijk");
-                    switchPlayerToIjk();
-                    return;
-                }
-                if (isBehindLiveWindow) {
-                    Log.w(TAG, "behind_live_window_auto_retry_same_source");
-                    handler.postDelayed(new Runnable() {
-                        @Override public void run() { playCurrentWithExo(); }
-                    }, 500);
-                    return;
-                }
-                if (Build.VERSION.SDK_INT < 21 && isVideoDecodeError && !videoDecodeFailedOnApi19) {
-                    Log.i(TAG, "video_decode_error_on_api19_rebuild_without_video");
-                    videoDecodeFailedOnApi19 = true;
-                    sVideoDecodeFailed = true;
-                    initExoPlayer();
-                    playCurrentWithExo();
-                    return;
-                }
-                if (mVideoRendered || mAudioRendered) {
-                    mPlaylistStuckRetryCount = 0;
-                    mPlaybackRecoverCount++;
-                    if (mPlaybackRecoverCount <= MAX_PLAYBACK_RECOVER) {
-                        Log.w(TAG, "playback_interrupted_recover_retry=" + mPlaybackRecoverCount + "/" + MAX_PLAYBACK_RECOVER);
-                        handler.postDelayed(new Runnable() {
-                            @Override public void run() { playCurrentWithExo(); }
-                        }, 800);
-                    } else {
-                        Log.w(TAG, "playback_recover_exhausted try_switch_line");
-                        mPlaybackRecoverCount = 0;
-                        boolean switched = switchToNextLine(true);
-                        if (!switched) {
-                            Channel ch = channels.get(currentIndex);
-                            if (ch.lines.size() <= 1) {
-                                mSingleLineRetryCount++;
-                                if (mSingleLineRetryCount <= MAX_SINGLE_LINE_RETRY) {
-                                    handler.postDelayed(new Runnable() {
-                                        @Override public void run() { playCurrentWithExo(); }
-                                    }, 2000);
-                                } else {
-                                    showCenterMessage("本线路临时维护中......", 0);
-                                }
-                            } else {
-                                showCenterMessage("本线路临时维护中......", 0);
-                            }
-                        }
-                    }
-                } else {
-                    mPlaylistStuckRetryCount = 0;
-                    mPlaybackRecoverCount = 0;
-                    boolean switched = switchToNextLine(true);
-                    if (switched) {
-                        Log.i(TAG, "auto_switch_line on_player_error");
-                    } else {
-                        Channel ch = channels.get(currentIndex);
-                        if (ch.lines.size() <= 1) {
-                            mSingleLineRetryCount++;
-                            if (mSingleLineRetryCount <= MAX_SINGLE_LINE_RETRY) {
-                                Log.w(TAG, "single_line_retry=" + mSingleLineRetryCount + "/" + MAX_SINGLE_LINE_RETRY);
-                                handler.postDelayed(new Runnable() {
-                                    @Override public void run() { playCurrentWithExo(); }
-                                }, 1000);
-                            } else {
-                                showCenterMessage("本线路临时维护中......", 0);
-                            }
-                        } else {
-                            showCenterMessage("本线路临时维护中......", 0);
-                        }
-                    }
-                }
+                int kind = classifyExoError(error);
+                Log.e(TAG, "exo_error_classified kind=" + errorKindName(kind));
+                handlePlaybackError(kind, false);
             }
         });
+    }
+
+    /**
+     * 把 ExoPlayer 的异常链归类为处置策略。
+     *
+     * 之前所有错误都走"重试 → 换线路"的同一套动作，导致网络抖动被误判为源失效而换线、
+     * 解码失败被当成网络问题反复重试。分级后每类错误只做对应动作。
+     */
+    private int classifyExoError(Throwable error) {
+        Throwable cause = error;
+        int depth = 0;
+        boolean network = false;
+        while (cause != null && depth < 12) {
+            String cn = cause.getClass().getName();
+            Log.e(TAG, "exo_error_cause[" + depth + "]=" + cn);
+            if (cn.contains("MediaCodecVideoDecoderException") || cn.contains("MediaCodecDecoderException")) {
+                return ERR_DECODE;
+            }
+            if (cn.contains("BehindLiveWindowException")) return ERR_BEHIND_LIVE;
+            if (cn.contains("PlaylistStuckException")) return ERR_PLAYLIST_STUCK;
+            if (cn.contains("ParserException") || cn.contains("UnrecognizedInputFormatException")
+                    || cn.contains("IllegalStateException")) {
+                // 源返回的不是媒体（常见于代理返回业务提示 JSON / 错误页）
+                return ERR_SOURCE_DEAD;
+            }
+            if (cn.contains("SocketTimeoutException") || cn.contains("ConnectException")
+                    || cn.contains("UnknownHostException") || cn.contains("SSLException")
+                    || cn.contains("HttpDataSource$InvalidResponseCodeException")
+                    || cn.contains("FileDataSource$FileDataSourceException")) {
+                network = true;
+            }
+            cause = cause.getCause();
+            depth++;
+        }
+        return network ? ERR_NETWORK : ERR_UNKNOWN;
+    }
+
+    private static String errorKindName(int kind) {
+        switch (kind) {
+            case ERR_NETWORK: return "network";
+            case ERR_DECODE: return "decode";
+            case ERR_SOURCE_DEAD: return "source_dead";
+            case ERR_NO_VIDEO_TRACK: return "no_video_track";
+            case ERR_BEHIND_LIVE: return "behind_live";
+            case ERR_PLAYLIST_STUCK: return "playlist_stuck";
+            default: return "unknown";
+        }
+    }
+
+    /**
+     * IJK 只回传字符串（"ijk error what=X extra=Y"），按关键字与错误码归类。
+     *
+     * IJK 错误码语义：
+     * - what=1 (MEDIA_ERROR_UNKNOWN) 配合 extra=-1004 (IO) / -1007 / -110 (TIMED_OUT) 属于网络类
+     * - what=100 (MEDIA_ERROR_SERVER_DIED) 属于源失效
+     * - 含 decoder / codec 关键字属于解码类
+     */
+    private static int classifyIjkError(String msg) {
+        if (msg == null) return ERR_UNKNOWN;
+        String m = msg.toLowerCase();
+        if (m.contains("decoder") || m.contains("codec") || m.contains("mediacodec")) {
+            return ERR_DECODE;
+        }
+        if (m.contains("timeout") || m.contains("timed_out") || m.contains("io error")
+                || m.contains("extra=-1004") || m.contains("extra=-110")
+                || m.contains("connection") || m.contains("network")
+                || m.contains("prepare error")) {
+            return ERR_NETWORK;
+        }
+        if (m.contains("extra=100") || m.contains("server died")
+                || m.contains("not valid") || m.contains("malformed")) {
+            return ERR_SOURCE_DEAD;
+        }
+        return ERR_UNKNOWN;
+    }
+
+    /**
+     * 按错误类别分派处置动作。
+     *
+     * - network / behind_live / playlist_stuck：源本身没问题，重试即可（换线路无意义）
+     * - decode：换引擎（硬解 → 软解 → IJK），换线路解决不了解码器问题
+     * - source_dead：源确实失效，换线路
+     * - no_video_track：放宽分辨率限制后重试一次
+     *
+     * @param useIjk 当前引擎是否为 IJK，决定重试时回到哪个播放入口
+     */
+    private void handlePlaybackError(int kind, boolean useIjk) {
+        Channel ch = safeCurrentChannel("handlePlaybackError");
+
+        // 已在播放中被中断：优先原地恢复，不换线路（换线路会打断正在观看的画面）
+        boolean wasPlaying = mVideoRendered || mAudioRendered;
+
+        switch (kind) {
+            case ERR_BEHIND_LIVE:
+                Log.w(TAG, "err_behind_live_retry_same_source");
+                postPlaybackRetry(500, useIjk);
+                return;
+
+            case ERR_DECODE:
+                Log.w(TAG, "err_decode_switch_engine");
+                rememberFailedCodecIfAny();
+                if (useIjk) {
+                    // IJK 侧解码失败：IJK 已是最后一级，只能换线路
+                    handleSourceDeadOrExhausted(ch, useIjk);
+                } else {
+                    switchPlayerToIjk();
+                }
+                return;
+
+            case ERR_NO_VIDEO_TRACK:
+                if (!mVideoSizeLimitRelaxed) {
+                    mVideoSizeLimitRelaxed = true;
+                    Log.w(TAG, "err_no_video_track_relax_size_limit");
+                    showCenterMessage("正在尝试兼容模式...", 2500);
+                    if (useIjk) {
+                        playCurrentWithIjk();
+                    } else {
+                        initExoPlayer();
+                        playCurrentWithExo();
+                    }
+                    return;
+                }
+                handleSourceDeadOrExhausted(ch, useIjk);
+                return;
+
+            case ERR_NETWORK:
+                if (wasPlaying) {
+                    mPlaybackRecoverCount++;
+                    if (mPlaybackRecoverCount <= MAX_PLAYBACK_RECOVER) {
+                        Log.w(TAG, "err_network_recover_retry=" + mPlaybackRecoverCount + "/" + MAX_PLAYBACK_RECOVER);
+                        postPlaybackRetry(800, useIjk);
+                        return;
+                    }
+                    mPlaybackRecoverCount = 0;
+                    handleSourceDeadOrExhausted(ch, useIjk);
+                    return;
+                }
+                // 起播阶段就网络失败：短重试一次，再考虑换线路
+                mPlaylistStuckRetryCount++;
+                if (mPlaylistStuckRetryCount <= MAX_PLAYLIST_STUCK_RETRY) {
+                    Log.w(TAG, "err_network_startup_retry=" + mPlaylistStuckRetryCount + "/" + MAX_PLAYLIST_STUCK_RETRY);
+                    postPlaybackRetry(1500, useIjk);
+                    return;
+                }
+                mPlaylistStuckRetryCount = 0;
+                handleSourceDeadOrExhausted(ch, useIjk);
+                return;
+
+            case ERR_PLAYLIST_STUCK:
+                mPlaylistStuckRetryCount++;
+                mPlaybackRecoverCount = 0;
+                if (mPlaylistStuckRetryCount <= MAX_PLAYLIST_STUCK_RETRY) {
+                    Log.w(TAG, "err_playlist_stuck_retry=" + mPlaylistStuckRetryCount + "/" + MAX_PLAYLIST_STUCK_RETRY);
+                    postPlaybackRetry(1500, useIjk);
+                    return;
+                }
+                Log.w(TAG, "err_playlist_stuck_exhausted");
+                mPlaylistStuckRetryCount = 0;
+                handleSourceDeadOrExhausted(ch, useIjk);
+                return;
+
+            case ERR_SOURCE_DEAD:
+                Log.w(TAG, "err_source_dead_switch_line");
+                handleSourceDeadOrExhausted(ch, useIjk);
+                return;
+
+            default:
+                if (wasPlaying) {
+                    mPlaybackRecoverCount++;
+                    if (mPlaybackRecoverCount <= MAX_PLAYBACK_RECOVER) {
+                        Log.w(TAG, "err_unknown_recover_retry=" + mPlaybackRecoverCount);
+                        postPlaybackRetry(800, useIjk);
+                        return;
+                    }
+                    mPlaybackRecoverCount = 0;
+                }
+                handleSourceDeadOrExhausted(ch, useIjk);
+        }
+    }
+
+    /** 源确实不可用：换线路；没有可换的线路则提示维护中。 */
+    private void handleSourceDeadOrExhausted(Channel ch, boolean useIjk) {
+        boolean switched = switchToNextLine(true);
+        if (switched) {
+            Log.i(TAG, "auto_switch_line on_error");
+            return;
+        }
+        if (ch != null && ch.lines.size() <= 1) {
+            mSingleLineRetryCount++;
+            if (mSingleLineRetryCount <= MAX_SINGLE_LINE_RETRY) {
+                Log.w(TAG, "single_line_retry=" + mSingleLineRetryCount + "/" + MAX_SINGLE_LINE_RETRY);
+                postPlaybackRetry(2000, useIjk);
+                return;
+            }
+        }
+        showCenterMessage("本线路临时维护中......", 0);
     }
 
     private void startBlackscreenDetection() {
@@ -1271,13 +1441,18 @@ public class MainActivity extends Activity {
 
     private void switchPlayerToIjk() {
         if (mUseIjkPlayer) return;
-        if (sIjkCrashed) {
+        // Android 5.0+ 先在 ExoPlayer 内部逐级降级；4.4 上 IJK 是主力引擎，保持直接切换
+        if (Build.VERSION.SDK_INT >= 21 && degradeExoBeforeIjk()) return;
+        // 用户显式选择软解时忽略崩溃黑名单，保证拉黑后仍可手动恢复
+        if (sIjkCrashed && !PLAYBACK_MODE_SW.equals(playbackMode)) {
             Log.w(TAG, "switch_to_ijk_blocked_previous_native_crash_use_exo_ffmpeg");
             if (Build.VERSION.SDK_INT < 21 && !sVideoDecodeFailed) {
                 Log.i(TAG, "switch_to_ijk_blocked_api19_rebuild_exo_with_ffmpeg");
                 sVideoDecodeFailed = true;
                 initExoPlayer();
                 playCurrentWithExo();
+            } else if (Build.VERSION.SDK_INT >= 21) {
+                showCenterMessage("当前设备解码器不可用，请手动切换解码模式", 5000);
             }
             return;
         }
@@ -1290,6 +1465,7 @@ public class MainActivity extends Activity {
         mIjkPlayerRetryCount++;
         Log.i(TAG, "switch_to_ijk retry=" + mIjkPlayerRetryCount + "/" + MAX_IJK_RETRY);
         showCenterMessage("检测到黑屏，正在切换播放器...", 2500);
+        cancelPendingRetry("engine_switch");
         handler.removeCallbacks(blackscreenCheckRunnable);
         mBlackscreenDetectInProgress = false;
         mUseIjkPlayer = true;
@@ -1313,7 +1489,8 @@ public class MainActivity extends Activity {
     }
 
     private void initIjkPlayer() {
-        if (sIjkCrashed) {
+        // 用户显式选择软解时忽略崩溃黑名单，保证拉黑后仍可手动恢复
+        if (sIjkCrashed && !PLAYBACK_MODE_SW.equals(playbackMode)) {
             Log.w(TAG, "init_ijk_player_blocked_previous_native_crash_fallback_exo");
             mUseIjkPlayer = false;
             initExoPlayer();
@@ -1354,47 +1531,15 @@ public class MainActivity extends Activity {
                 }
 
                 @Override
-                public void onError(String msg) {
+                public void onError(final String msg) {
                     Log.e(TAG, "ijk_on_error msg=" + msg + " videoRendered=" + mVideoRendered);
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
-                            if (mVideoRendered || mAudioRendered) {
-                                mPlaybackRecoverCount++;
-                                if (mPlaybackRecoverCount <= MAX_PLAYBACK_RECOVER) {
-                                    Log.w(TAG, "ijk_playback_interrupted_recover retry=" + mPlaybackRecoverCount);
-                                    handler.postDelayed(new Runnable() {
-                                        @Override public void run() { playCurrentWithIjk(); }
-                                    }, 800);
-                                } else {
-                                    mPlaybackRecoverCount = 0;
-                                    boolean switched = switchToNextLine(true);
-                                    if (!switched) {
-                                        showCenterMessage("本线路临时维护中......", 0);
-                                    }
-                                }
-                            } else {
-                                mPlaybackRecoverCount = 0;
-                                boolean switched = switchToNextLine(true);
-                                if (switched) {
-                                    Log.i(TAG, "ijk_error_switch_line");
-                                    return;
-                                }
-                                Channel ch = channels.get(currentIndex);
-                                if (ch.lines.size() <= 1) {
-                                    mSingleLineRetryCount++;
-                                    if (mSingleLineRetryCount <= MAX_SINGLE_LINE_RETRY) {
-                                        Log.w(TAG, "ijk_single_line_retry=" + mSingleLineRetryCount);
-                                        handler.postDelayed(new Runnable() {
-                                            @Override public void run() { playCurrentWithIjk(); }
-                                        }, 1000);
-                                    } else {
-                                        showCenterMessage("本线路临时维护中......", 0);
-                                    }
-                                } else {
-                                    showCenterMessage("本线路临时维护中......", 0);
-                                }
-                            }
+                            // IJK 只给字符串，按关键字归类后走同一套分级处置
+                            int kind = classifyIjkError(msg);
+                            Log.e(TAG, "ijk_error_classified kind=" + errorKindName(kind));
+                            handlePlaybackError(kind, true);
                         }
                     });
                 }
@@ -1411,6 +1556,7 @@ public class MainActivity extends Activity {
                                 }
                                 overlayText.setVisibility(View.GONE);
                                 handler.removeCallbacks(hideOverlayRunnable);
+                                resetAbnormalExitCount();
                                 Log.i(TAG, "ijk_first_frame_rendered");
                             }
                         });
@@ -1433,10 +1579,13 @@ public class MainActivity extends Activity {
     private void playCurrentWithIjk() {
         mVideoRendered = false;
         mAudioRendered = false;
+        mNoVideoTrackReported = false;
         handler.removeCallbacks(blackscreenCheckRunnable);
         mBlackscreenDetectInProgress = false;
         if (channels.isEmpty() || mIjkPlayer == null) return;
-        Channel ch = channels.get(currentIndex);
+        Channel ch = safeCurrentChannel("playCurrentWithIjk");
+        if (ch == null) return;
+        markPlaybackEngine(ENGINE_IJK);
         persistCurrentChannelIndex();
         showPlaybackOverlay();
         updateStatus();
@@ -1447,6 +1596,7 @@ public class MainActivity extends Activity {
         }
 
         sortLinesByLatency(ch);
+        pickBestLineIfAuto(ch);
 
         int lineIdx = Math.min(ch.currentLineIndex, ch.lines.size() - 1);
         if (lineIdx < 0) lineIdx = 0;
@@ -1463,6 +1613,393 @@ public class MainActivity extends Activity {
         // 自动模式在 Android 4.4 使用 IJK 硬解；只有用户明确选择“软解”才关闭 MediaCodec。
         mIjkPlayer.setHardwareDecodeEnabled(!PLAYBACK_MODE_SW.equals(playbackMode));
         mIjkPlayer.playUrl(url);
+    }
+
+    /**
+     * 安全获取当前频道。
+     *
+     * 后台探测会周期性重建 channels（长度可能骤减），而换台与延迟重试任务持有旧的
+     * currentIndex，直接 channels.get(currentIndex) 会抛 IndexOutOfBoundsException
+     * 并让主线程崩溃。索引越界时返回 null，由调用方决定跳过本次操作。
+     */
+    private Channel safeCurrentChannel(String caller) {
+        if (channels == null || channels.isEmpty()) return null;
+        if (currentIndex < 0 || currentIndex >= channels.size()) {
+            Log.w(TAG, "channel_index_out_of_range caller=" + caller
+                    + " index=" + currentIndex + " size=" + channels.size());
+            return null;
+        }
+        return channels.get(currentIndex);
+    }
+
+    /**
+     * 启动时恢复引擎崩溃记忆。
+     *
+     * native 崩溃（SIGSEGV）无法被 Java 层捕获，也不会走 onDestroy，因此用
+     * "上次会话是否正常结束" 反推。但 force-stop、系统低内存回收同样不会走 onDestroy，
+     * 单次异常退出不能判定引擎有问题，所以要求连续多次异常退出、且期间从未成功
+     * 渲染过首帧，才把对应引擎记入黑名单。
+     */
+    private void restoreCrashMemory() {
+        boolean sessionAlive = preferences.getBoolean(PREF_SESSION_ALIVE, false);
+        String lastEngine = preferences.getString(PREF_LAST_ENGINE, "");
+        boolean ijkCrashed = preferences.getBoolean(PREF_IJK_CRASHED, false);
+        boolean exoHwFailed = preferences.getBoolean(PREF_EXO_HW_FAILED, false);
+        boolean exoCrashed = preferences.getBoolean(PREF_EXO_CRASHED, false);
+        int abnormal = preferences.getInt(PREF_ABNORMAL_EXIT_COUNT, 0);
+        int exoAbnormal = preferences.getInt(PREF_EXO_ABNORMAL_EXIT_COUNT, 0);
+
+        if (!sessionAlive) {
+            // 上次正常退出：重置计数
+            if (abnormal != 0) preferences.edit().putInt(PREF_ABNORMAL_EXIT_COUNT, 0).apply();
+            if (exoAbnormal != 0) preferences.edit().putInt(PREF_EXO_ABNORMAL_EXIT_COUNT, 0).apply();
+        } else if (ENGINE_IJK.equals(lastEngine)) {
+            abnormal++;
+            preferences.edit().putInt(PREF_ABNORMAL_EXIT_COUNT, abnormal).apply();
+            if (abnormal >= ABNORMAL_EXIT_THRESHOLD) {
+                ijkCrashed = true;
+                preferences.edit().putBoolean(PREF_IJK_CRASHED, true).apply();
+                Log.w(TAG, "ijk_crash_inferred abnormal_exits=" + abnormal + " block_ijk");
+            } else {
+                Log.w(TAG, "abnormal_exit_detected engine=ijk count=" + abnormal + " not_blocking_yet");
+            }
+        } else if (ENGINE_EXO.equals(lastEngine)) {
+            exoAbnormal++;
+            preferences.edit().putInt(PREF_EXO_ABNORMAL_EXIT_COUNT, exoAbnormal).apply();
+            if (exoAbnormal >= ABNORMAL_EXIT_THRESHOLD) {
+                exoCrashed = true;
+                preferences.edit().putBoolean(PREF_EXO_CRASHED, true).apply();
+                Log.w(TAG, "exo_crash_inferred abnormal_exits=" + exoAbnormal + " block_exo_use_ijk");
+            } else {
+                Log.w(TAG, "abnormal_exit_detected engine=exo count=" + exoAbnormal + " not_blocking_yet");
+            }
+        }
+        sIjkCrashed = ijkCrashed;
+        sExoHardwareFailed = exoHwFailed;
+        sExoCrashed = exoCrashed;
+
+        // 标记本会话开始；正常退出时由 onDestroy 清除
+        preferences.edit().putBoolean(PREF_SESSION_ALIVE, true).apply();
+
+        String lastCrash = preferences.getString(PREF_LAST_CRASH, "");
+        if (lastCrash != null && !lastCrash.isEmpty()) {
+            Log.w(TAG, "previous_crash_summary: " + lastCrash);
+        }
+        Log.i(TAG, "crash_memory_restored ijkBlocked=" + sIjkCrashed
+                + " exoBlocked=" + sExoCrashed
+                + " exoHwFailed=" + sExoHardwareFailed + " lastEngine=" + lastEngine
+                + " abnormalExits=" + abnormal + " exoAbnormalExits=" + exoAbnormal);
+    }
+
+    /** 引擎成功渲染首帧后调用：证明该引擎在本机可用，清零异常退出计数。 */
+    private void resetAbnormalExitCount() {
+        if (preferences.getInt(PREF_ABNORMAL_EXIT_COUNT, 0) != 0
+                || preferences.getInt(PREF_EXO_ABNORMAL_EXIT_COUNT, 0) != 0) {
+            preferences.edit()
+                    .putInt(PREF_ABNORMAL_EXIT_COUNT, 0)
+                    .putInt(PREF_EXO_ABNORMAL_EXIT_COUNT, 0)
+                    .apply();
+            Log.i(TAG, "abnormal_exit_count_reset_on_first_frame");
+        }
+    }
+
+    /** 记录当前使用的播放引擎，供下次启动判断崩溃归属。 */
+    private void markPlaybackEngine(String engine) {
+        if (engine.equals(preferences.getString(PREF_LAST_ENGINE, ""))) return;
+        preferences.edit().putString(PREF_LAST_ENGINE, engine).apply();
+    }
+
+    /**
+     * 记录 Java 层未捕获异常，供下次启动排查。
+     * 用 commit() 同步落盘：进程即将终止，apply() 的异步写入会丢失。
+     */
+    private void installCrashRecorder() {
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override
+            public void uncaughtException(Thread t, Throwable e) {
+                try {
+                    StringBuilder sb = new StringBuilder();
+                    sb.append("thread=").append(t.getName())
+                            .append(" engine=").append(mUseIjkPlayer ? ENGINE_IJK : ENGINE_EXO)
+                            .append(" sdk=").append(Build.VERSION.SDK_INT)
+                            .append(" index=").append(currentIndex)
+                            .append(" size=").append(channels.size())
+                            .append(" err=").append(e.getClass().getName())
+                            .append(": ").append(e.getMessage());
+                    StackTraceElement[] st = e.getStackTrace();
+                    for (int i = 0; i < Math.min(8, st.length); i++) {
+                        sb.append("\n  at ").append(st[i]);
+                    }
+                    preferences.edit().putString(PREF_LAST_CRASH, sb.toString()).commit();
+                } catch (Throwable ignored) {
+                }
+                if (prev != null) prev.uncaughtException(t, e);
+            }
+        });
+    }
+
+    /**
+     * 把上次会话的崩溃摘要与设备信息上报到服务端。
+     *
+     * 5.1 这类 native 断言崩溃没有 tombstone 可查，只能靠设备自己把上下文带回来。
+     * 上报走 app_log_upload，不带 app 参数以跳过 RC4/签名校验——崩溃日志不敏感，
+     * 且加密失败会让上报静默失效。同一份摘要只上报一次，避免重复刷日志。
+     */
+    private void reportPendingCrashLog() {
+        final String crash = preferences.getString(PREF_LAST_CRASH, "");
+        if (crash == null || crash.isEmpty()) return;
+        final String digest = String.valueOf(crash.hashCode()) + "_" + crash.length();
+        if (digest.equals(preferences.getString(PREF_CRASH_REPORTED, ""))) {
+            Log.i(TAG, "crash_report_skipped_already_sent");
+            return;
+        }
+        final String model = Build.MODEL == null ? "unknown" : Build.MODEL;
+        final String androidVer = Build.VERSION.RELEASE + " (sdk " + Build.VERSION.SDK_INT + ")";
+        final String uid = getDeviceId();
+        final int autoStart = autoStartOnBoot ? 1 : 0;
+        final StringBuilder body = new StringBuilder();
+        body.append("app=com.lwtdzh.yangshipinwrapper4tv\n")
+                .append("version=").append(appVersionName()).append("\n")
+                .append("abi=").append(Build.CPU_ABI == null ? "" : Build.CPU_ABI).append("\n")
+                .append("engine=").append(preferences.getString(PREF_LAST_ENGINE, "")).append("\n")
+                .append("abnormal_exits=").append(preferences.getInt(PREF_ABNORMAL_EXIT_COUNT, 0)).append("\n")
+                .append("exo_abnormal_exits=").append(preferences.getInt(PREF_EXO_ABNORMAL_EXIT_COUNT, 0)).append("\n")
+                .append("codec_blacklist=").append(preferences.getString(PREF_CODEC_BLACKLIST, "")).append("\n")
+                .append("--- crash ---\n")
+                .append(crash);
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                HttpURLConnection conn = null;
+                try {
+                    URL url = new URL("http://ry.400239.com/api.php?act=" + CRASH_LOG_ACT);
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setConnectTimeout(8000);
+                    conn.setReadTimeout(8000);
+                    conn.setRequestMethod("POST");
+                    conn.setDoOutput(true);
+                    conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+                    String payload = "uid=" + java.net.URLEncoder.encode(uid, "UTF-8")
+                            + "&model=" + java.net.URLEncoder.encode(model, "UTF-8")
+                            + "&android_ver=" + java.net.URLEncoder.encode(androidVer, "UTF-8")
+                            + "&auto_start=" + autoStart
+                            + "&log=" + java.net.URLEncoder.encode(body.toString(), "UTF-8");
+                    java.io.OutputStream os = conn.getOutputStream();
+                    os.write(payload.getBytes("UTF-8"));
+                    os.flush();
+                    try { os.close(); } catch (Throwable ignored) {}
+                    int code = conn.getResponseCode();
+                    if (code >= 200 && code < 300) {
+                        preferences.edit().putString(PREF_CRASH_REPORTED, digest).apply();
+                        Log.i(TAG, "crash_report_sent code=" + code + " digest=" + digest);
+                    } else {
+                        Log.w(TAG, "crash_report_http_failed code=" + code);
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "crash_report_failed: " + t.getClass().getSimpleName());
+                } finally {
+                    if (conn != null) {
+                        try { conn.disconnect(); } catch (Throwable ignored) {}
+                    }
+                }
+            }
+        }, "CrashReport").start();
+    }
+
+    private String appVersionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Throwable t) {
+            return "unknown";
+        }
+    }
+
+    /**
+     * 同步 codec 交互与 queueing 是 ExoPlayer 的实验性开关，官方仅建议用于规避
+     * 特定芯片的 bug。全局开启会在低配设备上串行化编解码交互，造成起播阻塞甚至死锁，
+     * 因此改为白名单：仅在已知问题芯片/机型上开启。
+     */
+    private static boolean needsSyncCodecQueue() {
+        String model = Build.MODEL == null ? "" : Build.MODEL.toLowerCase();
+        String hardware = Build.HARDWARE == null ? "" : Build.HARDWARE.toLowerCase();
+        String[] keywords = {"hi3798", "hi3796", "hisi", "amlogic", "s905", "s912", "rk32", "rk33"};
+        for (String k : keywords) {
+            if (model.contains(k) || hardware.contains(k)) return true;
+        }
+        return false;
+    }
+
+    /** 低配设备判定：堆不超过 256MB 或双核及以下。 */
+    private static boolean isLowMemDevice() {
+        long totalMemBytes = java.lang.Runtime.getRuntime().maxMemory();
+        int cpuCount = Runtime.getRuntime().availableProcessors();
+        return (totalMemBytes > 0 && totalMemBytes <= 256 * 1024 * 1024) || cpuCount <= 2;
+    }
+
+    /**
+     * 过滤掉会让进程直接死亡的解码器组件。
+     *
+     * Android 5.1 的 ACodec::configureCodec 在收到非法 eEncoding 时会走到
+     * ACodec.cpp 的断言（"Should not be here."），触发 SIGILL，整个进程终止，
+     * Java 层完全无法捕获。部分 ROM 注入的 OMX.ffmpeg.* 组件正是返回这类非法值，
+     * 且它们登记的 mime（如 audio/mpeg-L2）常不在系统 ACodec 的映射表内。
+     * 宁可不用这类组件：返回空列表只会让对应轨道被禁用，不会崩溃。
+     */
+    private com.google.android.exoplayer2.mediacodec.MediaCodecSelector buildSafeMediaCodecSelector() {
+        return new com.google.android.exoplayer2.mediacodec.MediaCodecSelector() {
+            @Override
+            public List<com.google.android.exoplayer2.mediacodec.MediaCodecInfo> getDecoderInfos(
+                    String mimeType, boolean requiresSecureDecoder, boolean requiresTunnelingDecoder)
+                    throws com.google.android.exoplayer2.mediacodec.MediaCodecUtil.DecoderQueryException {
+                List<com.google.android.exoplayer2.mediacodec.MediaCodecInfo> infos =
+                        com.google.android.exoplayer2.mediacodec.MediaCodecUtil.getDecoderInfos(
+                                mimeType, requiresSecureDecoder, requiresTunnelingDecoder);
+                List<com.google.android.exoplayer2.mediacodec.MediaCodecInfo> safe = new ArrayList<>();
+                List<com.google.android.exoplayer2.mediacodec.MediaCodecInfo> blacklisted = new ArrayList<>();
+                for (com.google.android.exoplayer2.mediacodec.MediaCodecInfo info : infos) {
+                    if (info == null || info.name == null) continue;
+                    if (info.name.startsWith(UNSAFE_CODEC_PREFIX)) {
+                        Log.w(TAG, "unsafe_codec_filtered name=" + info.name + " mime=" + mimeType);
+                        continue;
+                    }
+                    if (sCodecBlacklist.contains(info.name)) {
+                        Log.w(TAG, "blacklisted_codec_skipped name=" + info.name + " mime=" + mimeType);
+                        blacklisted.add(info);
+                        continue;
+                    }
+                    safe.add(info);
+                }
+                // 记录视频轨首选解码器：解码失败时由 rememberFailedCodecIfAny 写入黑名单
+                if (mimeType != null && mimeType.startsWith("video/") && !safe.isEmpty()) {
+                    mLastVideoCodecName = safe.get(0).name;
+                }
+                if (safe.isEmpty() && !blacklisted.isEmpty()) {
+                    // 全部候选都被拉黑说明黑名单本身有问题，宁可回退到黑名单解码器，
+                    // 也不要让该轨道彻底没有解码器（会变成黑屏且无法自愈）。
+                    Log.w(TAG, "codec_blacklist_overridden_all_filtered mime=" + mimeType
+                            + " fallback=" + blacklisted.size());
+                    return blacklisted;
+                }
+                return safe;
+            }
+        };
+    }
+
+    /** 从 prefs 恢复解码器黑名单。 */
+    private void restoreCodecBlacklist() {
+        sCodecBlacklist.clear();
+        String raw = preferences.getString(PREF_CODEC_BLACKLIST, "");
+        if (raw == null || raw.isEmpty()) return;
+        for (String name : raw.split("\n")) {
+            String n = name.trim();
+            if (!n.isEmpty()) sCodecBlacklist.add(n);
+        }
+        if (!sCodecBlacklist.isEmpty()) {
+            Log.w(TAG, "codec_blacklist_restored count=" + sCodecBlacklist.size()
+                    + " names=" + sCodecBlacklist);
+        }
+    }
+
+    private void persistCodecBlacklist() {
+        StringBuilder sb = new StringBuilder();
+        for (String n : sCodecBlacklist) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(n);
+        }
+        preferences.edit().putString(PREF_CODEC_BLACKLIST, sb.toString()).apply();
+    }
+
+    /**
+     * 记录最近一次实际选用的视频解码器，解码失败时把它写进黑名单。
+     *
+     * MediaCodecSelector 是唯一能稳定拿到"这次会选哪个解码器"的位置，所以在查询时
+     * 顺手记下首选组件名；真正确认失败是在 handlePlaybackError 的 ERR_DECODE 分支。
+     */
+    private void rememberFailedCodecIfAny() {
+        String name = mLastVideoCodecName;
+        if (name == null || name.isEmpty()) return;
+        if (sCodecBlacklist.contains(name)) return;
+        sCodecBlacklist.add(name);
+        persistCodecBlacklist();
+        Log.w(TAG, "codec_blacklisted name=" + name + " total=" + sCodecBlacklist.size());
+    }
+
+    /**
+     * Android 5.0+ 的降级链：切到 IJK 之前先在 ExoPlayer 内部逐级降级。
+     * 顺序：放宽视频尺寸限制 → FFmpeg 软解 → IJK。
+     *
+     * @return true 表示已执行某一级降级并触发重试，调用方不应继续切 IJK
+     */
+    private boolean degradeExoBeforeIjk() {
+        if (!mVideoSizeLimitRelaxed && isLowMemDevice()) {
+            mVideoSizeLimitRelaxed = true;
+            Log.w(TAG, "degrade_step1_relax_video_size_limit");
+            showCenterMessage("正在尝试兼容模式...", 2500);
+            initExoPlayer();
+            playCurrentWithExo();
+            return true;
+        }
+        if (!sExoHardwareFailed) {
+            sExoHardwareFailed = true;
+            preferences.edit().putBoolean(PREF_EXO_HW_FAILED, true).apply();
+            Log.w(TAG, "degrade_step2_exo_hw_failed_use_ffmpeg_soft_decode");
+            showCenterMessage("硬解不可用，正在切换软解...", 2500);
+            initExoPlayer();
+            playCurrentWithExo();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 延迟重试播放。
+     *
+     * 两条保护：
+     * 1. 单一重试槽位——新重试入队前先撤销已排队的旧重试，避免多类重试链（播放中断、
+     *    播放列表卡住、单线路重试）叠加成重试风暴。
+     * 2. 列表版本号校验——后台探测重建列表后，用过期索引重试会越界崩溃。
+     */
+    private void postPlaybackRetry(final long delayMs, final boolean useIjk) {
+        cancelPendingRetry("superseded");
+        final int version = channelListVersion;
+        final long token = ++mPendingRetryToken;
+        final Runnable r = new Runnable() {
+            @Override
+            public void run() {
+                if (token != mPendingRetryToken) {
+                    Log.i(TAG, "playback_retry_skipped_superseded token=" + token
+                            + " current=" + mPendingRetryToken);
+                    return;
+                }
+                mPendingRetryRunnable = null;
+                if (version != channelListVersion) {
+                    Log.i(TAG, "playback_retry_skipped_list_changed version=" + version
+                            + " current=" + channelListVersion);
+                    return;
+                }
+                if (useIjk) {
+                    playCurrentWithIjk();
+                } else {
+                    playCurrentWithExo();
+                }
+            }
+        };
+        mPendingRetryRunnable = r;
+        handler.postDelayed(r, delayMs);
+    }
+
+    /** 撤销排队中的重试。换台、换线路、切换引擎与 Activity 销毁时都要调用。 */
+    private void cancelPendingRetry(String reason) {
+        if (mPendingRetryRunnable != null) {
+            handler.removeCallbacks(mPendingRetryRunnable);
+            mPendingRetryRunnable = null;
+            Log.i(TAG, "playback_retry_cancelled reason=" + reason);
+        }
+        // 令牌自增让已经 post 的旧任务即使执行也立即返回
+        mPendingRetryToken++;
     }
 
     /**
@@ -1501,7 +2038,9 @@ public class MainActivity extends Activity {
     private void trySetMediaCodecLowLatency() {
         if (Build.VERSION.SDK_INT < 28 || exoPlayer == null) return;
         try {
-            java.lang.reflect.Field renderersField = ExoPlayer.class.getDeclaredField("renderers");
+            // renderers 字段位于实现类 ExoPlayerImpl 上，ExoPlayer 本身是接口，
+            // 直接用 ExoPlayer.class 取字段会抛 NoSuchFieldException。
+            java.lang.reflect.Field renderersField = exoPlayer.getClass().getDeclaredField("renderers");
             renderersField.setAccessible(true);
             Object[] renderers = (Object[]) renderersField.get(exoPlayer);
             if (renderers == null) return;
@@ -2089,6 +2628,8 @@ public class MainActivity extends Activity {
         channels.addAll(parsed);
         for (int i = 0; i < channels.size(); i++) channels.get(i).absIndex = i;
         channelsLoaded = true;
+        // 列表结构已变化：让排队中的延迟重试任务失效
+        channelListVersion++;
 
         groupChannelMap.clear();
         menuGroups.clear();
@@ -2109,7 +2650,8 @@ public class MainActivity extends Activity {
             currentIndex = 0;
         }
 
-        Channel curCh = channels.get(currentIndex);
+        Channel curCh = safeCurrentChannel("parseM3u8");
+        if (curCh == null) return;
         String curGroup = (curCh.group != null && curCh.group.length() > 0) ? curCh.group : "默认";
         selectedGroupIndex = menuGroups.indexOf(curGroup);
         if (selectedGroupIndex < 0) selectedGroupIndex = 0;
@@ -2130,10 +2672,13 @@ public class MainActivity extends Activity {
         }
         mVideoRendered = false;
         mAudioRendered = false;
+        mNoVideoTrackReported = false;
         handler.removeCallbacks(blackscreenCheckRunnable);
         mBlackscreenDetectInProgress = false;
         if (channels.isEmpty() || exoPlayer == null) return;
-        Channel ch = channels.get(currentIndex);
+        Channel ch = safeCurrentChannel("playCurrentWithExo");
+        if (ch == null) return;
+        markPlaybackEngine(ENGINE_EXO);
         persistCurrentChannelIndex();
         showPlaybackOverlay();
         updateStatus();
@@ -2144,6 +2689,7 @@ public class MainActivity extends Activity {
         }
 
         sortLinesByLatency(ch);
+        pickBestLineIfAuto(ch);
 
         int lineIdx = Math.min(ch.currentLineIndex, ch.lines.size() - 1);
         if (lineIdx < 0) lineIdx = 0;
@@ -2198,7 +2744,10 @@ public class MainActivity extends Activity {
             sSharedOkClient = clientBuilder.build();
             sSharedOkFactory = new OkHttpDataSource.Factory(sSharedOkClient)
                     .setUserAgent(userAgent);
-            sSharedHlsFactory = new HlsMediaSource.Factory(sSharedOkFactory);
+            // 预加载命中时直接从内存返回播放列表，省掉一次网络往返（切台首帧的主要耗时之一）
+            com.google.android.exoplayer2.upstream.DataSource.Factory prefetchAware =
+                    new PrefetchDataSourceFactory(sSharedOkFactory);
+            sSharedHlsFactory = new HlsMediaSource.Factory(prefetchAware);
             try { sSharedHlsFactory.setAllowChunklessPreparation(true); } catch (Throwable t) {}
             try { sSharedHlsFactory.setLoadErrorHandlingPolicy(new com.lwtdzh.yangshipinwrapper4tv.exo.HlsErrorHandlingPolicy()); } catch (Throwable t) {}
             sSharedProgFactory = new ProgressiveMediaSource.Factory(sSharedOkFactory);
@@ -2220,6 +2769,210 @@ public class MainActivity extends Activity {
         exoPlayer.setMediaSource(source, true);
         exoPlayer.prepare();
         exoPlayer.setPlayWhenReady(true);
+        schedulePrefetchNextChannel();
+    }
+
+    /**
+     * 预加载包装：命中缓存的播放列表直接走内存，未命中则回落到真实网络。
+     *
+     * 只拦截"从 0 开始、无 Range"的整份读取——这正是 HLS 主播放列表的读取方式；
+     * 分片与子播放列表仍走网络，避免把媒体数据塞进内存。
+     */
+    private static final class PrefetchDataSourceFactory
+            implements com.google.android.exoplayer2.upstream.DataSource.Factory {
+        private final com.google.android.exoplayer2.upstream.DataSource.Factory delegate;
+
+        PrefetchDataSourceFactory(com.google.android.exoplayer2.upstream.DataSource.Factory delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public com.google.android.exoplayer2.upstream.DataSource createDataSource() {
+            final com.google.android.exoplayer2.upstream.DataSource network = delegate.createDataSource();
+            return new com.google.android.exoplayer2.upstream.BaseDataSource(false) {
+                private com.google.android.exoplayer2.upstream.ByteArrayDataSource cached = null;
+                private Uri cachedUri = null;
+
+                @Override
+                public long open(com.google.android.exoplayer2.upstream.DataSpec dataSpec)
+                        throws java.io.IOException {
+                    transferInitializing(dataSpec);
+                    byte[] body = takePrefetchBody(dataSpec.uri);
+                    if (body != null && dataSpec.position == 0
+                            && dataSpec.length == com.google.android.exoplayer2.C.LENGTH_UNSET) {
+                        cached = new com.google.android.exoplayer2.upstream.ByteArrayDataSource(body);
+                        cachedUri = dataSpec.uri;
+                        long len = cached.open(dataSpec);
+                        transferStarted(dataSpec);
+                        Log.i(TAG, "prefetch_hit uri=" + dataSpec.uri + " bytes=" + body.length);
+                        return len;
+                    }
+                    cached = null;
+                    cachedUri = null;
+                    long len = network.open(dataSpec);
+                    transferStarted(dataSpec);
+                    return len;
+                }
+
+                @Override
+                public int read(byte[] buffer, int offset, int length) throws java.io.IOException {
+                    int n = (cached != null) ? cached.read(buffer, offset, length) : network.read(buffer, offset, length);
+                    if (n > 0) bytesTransferred(n);
+                    return n;
+                }
+
+                @Override
+                public Uri getUri() {
+                    return (cached != null) ? cachedUri : network.getUri();
+                }
+
+                @Override
+                public java.util.Map<String, java.util.List<String>> getResponseHeaders() {
+                    return (cached != null)
+                            ? java.util.Collections.<String, java.util.List<String>>emptyMap()
+                            : network.getResponseHeaders();
+                }
+
+                @Override
+                public void close() throws java.io.IOException {
+                    transferEnded();
+                    try {
+                        if (cached != null) cached.close();
+                    } finally {
+                        cached = null;
+                        cachedUri = null;
+                        network.close();
+                    }
+                }
+            };
+        }
+    }
+
+    /** 取出并消费预取缓存；命中即清空，保证同一份缓存只被用一次。 */
+    private static byte[] takePrefetchBody(Uri uri) {
+        if (uri == null || sPrefetchBody == null || sPrefetchUrl == null) return null;
+        if (!sPrefetchUrl.equals(uri.toString())) return null;
+        if (System.currentTimeMillis() - sPrefetchTime > PREFETCH_TTL_MS) {
+            sPrefetchUrl = null;
+            sPrefetchBody = null;
+            return null;
+        }
+        byte[] body = sPrefetchBody;
+        sPrefetchUrl = null;
+        sPrefetchBody = null;
+        return body;
+    }
+
+    /**
+     * 起播后预取"下一个频道"的播放列表。
+     *
+     * 只 GET 播放列表本身（几百字节），不拉分片，对带宽和 CPU 的影响可忽略；
+     * 换台方向与遥控器上下键一致，因此命中率高。
+     */
+    private void schedulePrefetchNextChannel() {
+        if (!mPrefetchEnabled || mPrefetchRunning || activityDestroyed) return;
+        final int version = channelListVersion;
+        final int index = currentIndex;
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (activityDestroyed || mPrefetchRunning) return;
+                if (version != channelListVersion || index != currentIndex) {
+                    Log.i(TAG, "prefetch_skipped_state_changed");
+                    return;
+                }
+                if (channels.isEmpty()) return;
+                final String url = pickNextChannelUrl(index + 1);
+                if (url == null) return;
+                if (url.equals(sPrefetchUrl)) return;
+                mPrefetchRunning = true;
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+                        try {
+                            byte[] body = fetchPlaylist(url);
+                            if (body != null && body.length > 0) {
+                                sPrefetchUrl = url;
+                                sPrefetchBody = body;
+                                sPrefetchTime = System.currentTimeMillis();
+                                Log.i(TAG, "prefetch_ok url=" + url + " bytes=" + body.length);
+                            } else {
+                                Log.i(TAG, "prefetch_empty url=" + url);
+                            }
+                        } finally {
+                            mPrefetchRunning = false;
+                        }
+                    }
+                }, "ChannelPrefetch").start();
+            }
+        }, PREFETCH_DELAY_MS);
+    }
+
+    /** 取列表中 startIndex 起的下一个频道的最优线路地址（与上下键换台顺序一致）。 */
+    private String pickNextChannelUrl(int startIndex) {
+        int size = channels.size();
+        if (size == 0) return null;
+        for (int step = 0; step < size; step++) {
+            int idx = (startIndex + step) % size;
+            if (idx == currentIndex) continue;
+            Channel ch = channels.get(idx);
+            if (ch.lines.isEmpty()) continue;
+            StreamLine best = null;
+            for (StreamLine sl : ch.lines) {
+                if (sl.checked && sl.good && (best == null || sl.latencyMs < best.latencyMs)) best = sl;
+            }
+            if (best == null) best = ch.lines.get(0);
+            String url = best.url;
+            if (url == null || url.isEmpty()) continue;
+            // 只预取 HLS 播放列表；渐进式媒体（mp4 等）没有"索引"可预取
+            String lower = url.toLowerCase();
+            if (lower.endsWith(".mp4") || lower.endsWith(".mkv") || lower.endsWith(".avi")
+                    || lower.endsWith(".flv") || lower.endsWith(".webm") || lower.endsWith(".mov")) {
+                continue;
+            }
+            return url;
+        }
+        return null;
+    }
+
+    /** 拉取播放列表全文，超过上限或内容不是播放列表时放弃。 */
+    private byte[] fetchPlaylist(String url) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(3000);
+            conn.setReadTimeout(3000);
+            conn.setRequestMethod("GET");
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0");
+            int code = conn.getResponseCode();
+            if (code >= 400) return null;
+            java.io.InputStream is = conn.getInputStream();
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int total = 0;
+            int n;
+            while ((n = is.read(buf)) > 0) {
+                total += n;
+                if (total > PREFETCH_MAX_BYTES) {
+                    // 超过上限说明这不是播放列表（可能是直接返回的媒体流），放弃预取
+                    return null;
+                }
+                bos.write(buf, 0, n);
+            }
+            try { is.close(); } catch (Throwable ignored) {}
+            byte[] body = bos.toByteArray();
+            if (!looksLikeMedia(body)) return null;
+            return body;
+        } catch (Throwable t) {
+            Log.i(TAG, "prefetch_failed url=" + url + " err=" + t.getClass().getSimpleName());
+            return null;
+        } finally {
+            if (conn != null) {
+                try { conn.disconnect(); } catch (Throwable ignored) {}
+            }
+        }
     }
 
     private void detectBadChannels() {
@@ -2245,8 +2998,8 @@ public class MainActivity extends Activity {
                 int completed = 0;
                 int badChannels = 0;
                 try {
-                    // 单线程低速扫描全部频道。找到一个正常线路即停止该频道的后续探测；
-                    // 只有所有线路都明确失败的频道才会从可见列表移除，未探测项始终保留。
+                    // 单线程低速扫描全部频道，仅用于采集线路可用性与延迟，供线路排序和列表展示；
+                    // 找到一个正常线路即停止该频道的后续探测。探测结果不会移除任何频道。
                     for (Channel ch : snapshot) {
                         if (activityDestroyed) break;
                         boolean hasGood = false;
@@ -2294,7 +3047,9 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 if (activityDestroyed) return;
-                rebuildVisibleLists();
+                // 探测只更新线路状态（延迟、可用性），列表结构始终保持完整
+                groupAdapter.notifyDataSetChanged();
+                safeNotifyChannelAdapter();
                 updateMenuHeader();
                 updateStatus();
             }
@@ -2512,6 +3267,14 @@ public class MainActivity extends Activity {
             }
         });
     }
+    // API 19 列表窗口化：只渲染焦点附近的行，其余用定高占位，避免为几百个频道创建 View。
+    private static final int MANUAL_RENDER_WINDOW = 24;
+
+    /** 行高（含上下 margin），用于计算窗口外占位的高度。 */
+    private int manualRowHeight() {
+        return dp(46) + dp(2) * 2;
+    }
+
     private void manualRenderChannelList() {
         if (channelItemAdapter == null) return;
         if (channelListInnerLayout == null) return;
@@ -2519,37 +3282,79 @@ public class MainActivity extends Activity {
         if (menuPanel.getVisibility() != View.VISIBLE) return;
 
         List<Channel> items = channelItemAdapter.getItems();
-        int targetCount = (items == null) ? 0 : items.size();
-        int existing = channelListInnerLayout.getChildCount();
+        int total = (items == null) ? 0 : items.size();
+        if (total == 0) {
+            channelListInnerLayout.removeAllViews();
+            return;
+        }
 
-        // 复用已有行 View：数量匹配时只重新绑定数据，不销毁重建。
-        // 换台/探测刷新会频繁调用本方法，全量重建会产生数百个短命 View 并触发 GC。
-        for (int i = 0; i < targetCount; i++) {
-            Channel ch = items.get(i);
+        // 行高固定，因此可以只渲染焦点附近的窗口，窗口外用定高空白占位。
+        // 这样无论分组里有 30 还是 300 个频道，实际创建的 View 数量都有上限。
+        int focusPos = Math.min(selectedChannelInGroup, total - 1);
+        if (focusPos < 0) focusPos = 0;
+        int half = MANUAL_RENDER_WINDOW / 2;
+        int start = Math.max(0, focusPos - half);
+        int end = Math.min(total, start + MANUAL_RENDER_WINDOW);
+        if (end - start < MANUAL_RENDER_WINDOW) {
+            start = Math.max(0, end - MANUAL_RENDER_WINDOW);
+        }
+        final int winStart = start;
+        final int winCount = end - start;
+        final int rowH = manualRowHeight();
+
+        // 窗口结构固定为：[顶部占位] + winCount 行 + [底部占位]，因此按位置复用已有子 View
+        int existing = channelListInnerLayout.getChildCount();
+        int needed = winCount + 2;
+        for (int i = 0; i < needed; i++) {
+            boolean isSpacer = (i == 0) || (i == needed - 1);
+            int spacerHeight = (i == 0) ? winStart * rowH : (total - end) * rowH;
+            if (isSpacer) {
+                View spacer = (i < existing) ? channelListInnerLayout.getChildAt(i) : null;
+                if (!(spacer instanceof Space)) {
+                    if (spacer != null) channelListInnerLayout.removeViewAt(i);
+                    spacer = new Space(this);
+                    spacer.setLayoutParams(new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, spacerHeight));
+                    channelListInnerLayout.addView(spacer, i);
+                    existing++;
+                } else {
+                    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) spacer.getLayoutParams();
+                    if (lp.height != spacerHeight) {
+                        lp.height = spacerHeight;
+                        spacer.setLayoutParams(lp);
+                    }
+                }
+                continue;
+            }
+            int posInWindow = i - 1;
+            int position = winStart + posInWindow;
+            Channel ch = items.get(position);
             if (i < existing) {
                 View child = channelListInnerLayout.getChildAt(i);
                 if (child instanceof LinearLayout) {
-                    channelItemAdapter.bindItemView((LinearLayout) child, ch, i);
+                    channelItemAdapter.bindItemView((LinearLayout) child, ch, position);
                     continue;
                 }
                 channelListInnerLayout.removeViewAt(i);
                 existing--;
             }
-            channelListInnerLayout.addView(channelItemAdapter.createItemView(ch, i));
+            channelListInnerLayout.addView(channelItemAdapter.createItemView(ch, position), i);
+            existing++;
         }
         // 多余的行移除
-        while (channelListInnerLayout.getChildCount() > targetCount) {
+        while (channelListInnerLayout.getChildCount() > needed) {
             channelListInnerLayout.removeViewAt(channelListInnerLayout.getChildCount() - 1);
         }
 
         // 保持滚动位置并聚焦当前项
-        final int focusPos = Math.min(selectedChannelInGroup, Math.max(0, targetCount - 1));
+        final int focusInWindow = focusPos - winStart;
         channelListContainer.post(new Runnable() {
             @Override
             public void run() {
                 int childCount = channelListInnerLayout.getChildCount();
-                if (childCount > 0 && focusPos < childCount) {
-                    View target = channelListInnerLayout.getChildAt(focusPos);
+                int targetIdx = focusInWindow + 1; // +1 跳过顶部占位
+                if (childCount > targetIdx && targetIdx >= 0) {
+                    View target = channelListInnerLayout.getChildAt(targetIdx);
                     if (target != null) {
                         int top = target.getTop();
                         channelListContainer.scrollTo(0, Math.max(0, top - dp(4)));
@@ -2560,69 +3365,6 @@ public class MainActivity extends Activity {
             }
         });
     }
-    private synchronized void rebuildVisibleLists() {
-        List<Channel> visible = new ArrayList<>();
-        int hiddenCount = 0;
-        Channel playingChannel = (currentIndex >= 0 && currentIndex < channels.size())
-                ? channels.get(currentIndex) : null;
-        for (Channel ch : channels) {
-            boolean allBad = !ch.lines.isEmpty();
-            for (StreamLine sl : ch.lines) {
-                if (!sl.checked || sl.good) { allBad = false; break; }
-            }
-            // 当前频道由真实播放结果兜底，后台瞬时网络失败不能让它在播放中突然消失。
-            if (allBad && ch != playingChannel) {
-                hiddenCount++;
-            } else {
-                visible.add(ch);
-            }
-        }
-        if (hiddenCount == 0) {
-            groupAdapter.notifyDataSetChanged();
-            safeNotifyChannelAdapter();
-            return;
-        }
-        String curName = "";
-        if (currentIndex >= 0 && currentIndex < channels.size()) {
-            curName = channels.get(currentIndex).name;
-        }
-        channels.clear();
-        channels.addAll(visible);
-        for (int i = 0; i < channels.size(); i++) channels.get(i).absIndex = i;
-        groupChannelMap.clear();
-        menuGroups.clear();
-        for (Channel ch : visible) {
-            String g = (ch.group != null && ch.group.length() > 0) ? ch.group : "默认";
-            if (!groupChannelMap.containsKey(g)) {
-                groupChannelMap.put(g, new ArrayList<Channel>());
-                menuGroups.add(g);
-            }
-            groupChannelMap.get(g).add(ch);
-        }
-        sortMenuGroups(menuGroups);
-        int wasCurrentIndex = 0;
-        for (int i = 0; i < channels.size(); i++) {
-            if (channels.get(i).name.equals(curName)) { wasCurrentIndex = i; break; }
-        }
-        currentIndex = wasCurrentIndex;
-        if (!channels.isEmpty()) {
-            String curGroup = (channels.get(currentIndex).group != null && channels.get(currentIndex).group.length() > 0)
-                    ? channels.get(currentIndex).group : "默认";
-            selectedGroupIndex = menuGroups.indexOf(curGroup);
-            if (selectedGroupIndex < 0) selectedGroupIndex = 0;
-            selectedChannelInGroup = findChannelIndexInGroup(selectedGroupIndex, channels.get(currentIndex));
-        }
-        Log.i(TAG, "channel_rebuild hidden=" + hiddenCount + " remain=" + channels.size());
-        groupAdapter.notifyDataSetChanged();
-        safeNotifyChannelAdapter();
-        updateMenuHeader();
-        if (channels.isEmpty()) {
-            showCenterMessage("所有频道均无法播放", 0);
-        } else if (currentIndex >= channels.size()) {
-            currentIndex = 0;
-        }
-    }
-
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     private void setupProtocolBridge() {
         WebView.setWebContentsDebuggingEnabled(true);
@@ -2676,14 +3418,15 @@ public class MainActivity extends Activity {
         String effective = resolveEffectiveMode();
         boolean useIjk;
         boolean api19 = Build.VERSION.SDK_INT < 21;
-        if (sIjkCrashed) {
-            useIjk = false;
-            Log.w(TAG, "playback_engine force_exo_ijk_previously_crashed sdk="
-                    + Build.VERSION.SDK_INT);
-        } else if (PLAYBACK_MODE_SW.equals(effective)) {
+        if (PLAYBACK_MODE_SW.equals(effective)) {
+            // 用户显式选择软解：优先于崩溃黑名单，否则拉黑后无法手动恢复
             useIjk = true;
         } else if (PLAYBACK_MODE_HW.equals(effective)) {
             useIjk = false;
+        } else if (sIjkCrashed) {
+            useIjk = false;
+            Log.w(TAG, "playback_engine force_exo_ijk_previously_crashed sdk="
+                    + Build.VERSION.SDK_INT);
         } else { // auto
             useIjk = api19 && IjkPlayerHelper.isAvailable();
         }
@@ -2697,6 +3440,8 @@ public class MainActivity extends Activity {
     private String resolveEffectiveMode() {
         if (PLAYBACK_MODE_AUTO.equals(playbackMode)) {
             if (sIjkCrashed) return PLAYBACK_MODE_HW;
+            // ExoPlayer 链路已确认会 native 崩溃：只要 IJK 可用就整体改用它
+            if (sExoCrashed && IjkPlayerHelper.isAvailable()) return PLAYBACK_MODE_SW;
             return (Build.VERSION.SDK_INT < 21 && IjkPlayerHelper.isAvailable())
                     ? PLAYBACK_MODE_SW : PLAYBACK_MODE_HW;
         }
@@ -2783,7 +3528,8 @@ public class MainActivity extends Activity {
         }
         if (centerModule != null) centerModule.onChannelChanged();
 
-        Channel curCh = channels.get(currentIndex);
+        Channel curCh = safeCurrentChannel("changeChannel");
+        if (curCh == null) return;
         String curGroupName = (curCh.group != null && curCh.group.length() > 0) ? curCh.group : "默认";
         int startGroupIdx = menuGroups.indexOf(curGroupName);
         if (startGroupIdx < 0) startGroupIdx = 0;
@@ -2799,45 +3545,32 @@ public class MainActivity extends Activity {
 
             if (groupOffset == 0) {
                 int idxInGroup = findChannelIndexInGroup(groupIdx, curCh);
-                for (int s = 1; s <= groupChans.size(); s++) {
-                    int candidate = idxInGroup + s * delta;
-                    if (candidate < 0 || candidate >= groupChans.size()) break;
-                    Channel nc = groupChans.get(candidate);
-                    if (isChannelPlayable(nc)) { found = nc; break; }
+                int candidate = idxInGroup + delta;
+                if (candidate >= 0 && candidate < groupChans.size()) {
+                    found = groupChans.get(candidate);
                 }
             } else {
-                if (delta > 0) {
-                    for (int i = 0; i < groupChans.size(); i++) {
-                        Channel nc = groupChans.get(i);
-                        if (isChannelPlayable(nc)) { found = nc; break; }
-                    }
-                } else {
-                    for (int i = groupChans.size() - 1; i >= 0; i--) {
-                        Channel nc = groupChans.get(i);
-                        if (isChannelPlayable(nc)) { found = nc; break; }
-                    }
-                }
+                // 跨组时落到相邻分组的首/末频道，保证上下键始终按列表顺序移动
+                found = delta > 0 ? groupChans.get(0) : groupChans.get(groupChans.size() - 1);
             }
         }
 
         if (found == null) {
-            int next = currentIndex;
-            for (int step = 0; step < channels.size(); step++) {
-                next = (next + delta + channels.size()) % channels.size();
-                Channel nc = channels.get(next);
-                if (isChannelPlayable(nc)) break;
-            }
+            int next = (currentIndex + delta + channels.size()) % channels.size();
             found = channels.get(next);
         }
 
         currentIndex = channels.indexOf(found);
         if (currentIndex < 0) currentIndex = 0;
+        // 换台必须清掉上一频道排队中的重试，否则它会在新频道上重放错误的恢复动作
+        cancelPendingRetry("channel_changed");
         mAutoSwitchFailCount = 0;
         mPlaybackRecoverCount = 0;
         mPlaylistStuckRetryCount = 0;
         mSingleLineRetryCount = 0;
-        Log.i(TAG, "channel_change index=" + currentIndex + " name=" + channels.get(currentIndex).name);
-        Channel ch = channels.get(currentIndex);
+        Channel ch = safeCurrentChannel("changeChannelTail");
+        if (ch == null) return;
+        Log.i(TAG, "channel_change index=" + currentIndex + " name=" + ch.name);
         String g = (ch.group != null && ch.group.length() > 0) ? ch.group : "默认";
         selectedGroupIndex = menuGroups.indexOf(g);
         if (selectedGroupIndex < 0) selectedGroupIndex = 0;
@@ -2848,24 +3581,19 @@ public class MainActivity extends Activity {
         // 不在换台时重复拉取同一媒体地址，后台统一探测会稍后覆盖该频道。
     }
 
-    private boolean isChannelPlayable(Channel nc) {
-        if (nc == null) return false;
-        boolean allBad = !nc.lines.isEmpty();
-        for (StreamLine sl : nc.lines) {
-            if (!sl.checked || sl.good) { allBad = false; break; }
-        }
-        return !allBad;
-    }
-
     private void switchLine(int delta) {
         if (channels.isEmpty()) return;
-        Channel ch = channels.get(currentIndex);
+        Channel ch = safeCurrentChannel("switchLine");
+        if (ch == null) return;
         if (ch.lines.size() <= 1) {
             showOverlay("当前频道只有1条线路", true);
             return;
         }
         sortLinesByLatency(ch);
+        cancelPendingRetry("line_switched");
         ch.currentLineIndex = (ch.currentLineIndex + delta + ch.lines.size()) % ch.lines.size();
+        // 手动切换后不再自动改回最优线路，尊重用户选择
+        ch.userPickedLine = true;
         StreamLine line = ch.lines.get(ch.currentLineIndex);
         String prefix = "切换线路: " + (ch.currentLineIndex + 1) + "/" + ch.lines.size() + "  ";
         showOverlay(buildColoredLatencySpan(prefix, line), true);
@@ -2875,7 +3603,8 @@ public class MainActivity extends Activity {
 
     private boolean switchToNextLine(boolean fromError) {
         if (channels.isEmpty()) return false;
-        Channel ch = channels.get(currentIndex);
+        Channel ch = safeCurrentChannel("switchToNextLine");
+        if (ch == null) return false;
         if (ch.lines.size() <= 1) return false;
 
         if (fromError) {
@@ -2939,6 +3668,29 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    /**
+     * 换台时默认落在延迟最优线路上（须在 sortLinesByLatency 之后调用）。
+     *
+     * 排序后 index 0 就是"已检测可用且延迟最低"的线路，只有满足这个前提才自动切换；
+     * 用户手动选过线路的频道保留其选择，避免自动优化覆盖用户意图。
+     */
+    private void pickBestLineIfAuto(Channel ch) {
+        if (ch == null || ch.userPickedLine || ch.lines.size() < 2) return;
+        StreamLine first = ch.lines.get(0);
+        if (!first.checked || !first.good) return;
+        if (ch.currentLineIndex == 0) return;
+        StreamLine cur = ch.lines.get(Math.min(ch.currentLineIndex, ch.lines.size() - 1));
+        // 当前线路不可用，或明显慢于最优线路（差 1.5 倍以上）时才自动换
+        boolean curBad = cur.checked && !cur.good;
+        boolean muchSlower = cur.checked && cur.good && first.latencyMs >= 0
+                && cur.latencyMs > first.latencyMs * 3 / 2;
+        if (!curBad && !muchSlower) return;
+        Log.i(TAG, "auto_pick_best_line channel=" + ch.name
+                + " from=" + (ch.currentLineIndex + 1) + " to=1"
+                + " lat=" + first.latencyMs + "ms");
+        ch.currentLineIndex = 0;
+    }
+
     private String playbackModeLabel() {
         if (PLAYBACK_MODE_AUTO.equals(playbackMode)) return "自动";
         return PLAYBACK_MODE_SW.equals(playbackMode) ? "软解" : "硬解";
@@ -2995,14 +3747,22 @@ public class MainActivity extends Activity {
             statusText.setText("");
             return;
         }
-        statusText.setText(buildColoredLineInfo(channels.get(currentIndex), true));
+        Channel ch = safeCurrentChannel("updateStatus");
+        if (ch == null) {
+            statusText.setText("");
+            return;
+        }
+        statusText.setText(buildColoredLineInfo(ch, true));
     }
 
     private void showPlaybackOverlay() {
         if (channels.isEmpty()) {
             return;
         }
-        Channel ch = channels.get(currentIndex);
+        Channel ch = safeCurrentChannel("showPlaybackOverlay");
+        if (ch == null) {
+            return;
+        }
         CharSequence title = buildColoredLineInfo(ch, true);
         String text = title.toString() + "\n" + PLAYBACK_HELP_TEXT;
         SpannableString overlay = new SpannableString(text);
@@ -3241,7 +4001,8 @@ public class MainActivity extends Activity {
         currentIndex = absIdx;
         selectedChannelInGroup = position;
         Log.i(TAG, "select_play channel=" + picked.name + " absIdx=" + absIdx);
-        Channel playedCh = channels.get(currentIndex);
+        Channel playedCh = safeCurrentChannel("onChannelClicked");
+        if (playedCh == null) return;
         String playedGroup = (playedCh.group != null && playedCh.group.length() > 0) ? playedCh.group : "默认";
         selectedGroupIndex = menuGroups.indexOf(playedGroup);
         if (selectedGroupIndex < 0) selectedGroupIndex = 0;
@@ -4200,6 +4961,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         activityDestroyed = true;
+        // 正常退出：清除会话存活标记。保留该标记意味着进程被异常杀死，
+        // 下次启动会据此判断上次使用的引擎是否需要拉黑。
+        try {
+            preferences.edit().putBoolean(PREF_SESSION_ALIVE, false).apply();
+        } catch (Throwable ignored) {
+        }
         if (centerModule != null) {
             centerModule.destroy();
             centerModule = null;
@@ -4284,6 +5051,8 @@ public class MainActivity extends Activity {
         final List<StreamLine> lines = new ArrayList<>();
         int currentLineIndex = 0;
         int absIndex = 0;
+        // 用户手动切换过线路：换台时保留其选择，不再自动改回延迟最优线路
+        boolean userPickedLine = false;
 
         Channel(String name, String group) {
             this.name = name;

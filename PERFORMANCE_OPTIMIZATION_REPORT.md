@@ -14,7 +14,7 @@
 
 | 需求 | 结果 |
 |------|------|
-| ① 频道列表去除无法播放的源 | 已完成。探测覆盖**全部 1260 个频道**（原仅前 50 个），实测前 140 个频道分批从 1260 清理到 1173；仅移除"所有线路均已检测且全部失败"的频道，当前播放频道与未检测频道不会被误删 |
+| ① 频道列表去除无法播放的源 | **已按最新要求回退**：频道列表**不再移除任何频道**。后台探测保留，但结果只用于线路延迟排序与状态展示；`rebuildVisibleLists()` 已删除 |
 | ② 切台首帧模糊 | 已完成。修复 4 个直接成因，切台后 **1.1–1.7 秒**出现真实首帧（`ijk_first_frame_rendered`），遮罩在真实首帧后才撤除 |
 | ③ 播放卡顿 | 已完成。换台复用播放器实例、线程按核数收敛、取消每分钟定时拉起、关闭重复探测 |
 | ④ 性能瓶颈全面分析 + MD 文档 | 已完成，即本文件 |
@@ -22,6 +22,10 @@
 ---
 
 ## 2. 需求①：去除无法播放的频道源
+
+> **现状（最新）**：按用户要求，**频道列表不再移除任何频道**。`rebuildVisibleLists()` 与 `isChannelPlayable()` 已从代码中删除，`refreshChannelsAfterDetect()` 只刷新线路状态（延迟/可用性）与 UI；换台按列表顺序逐个移动，不再跳过探测失败的频道。探测本身保留，用于线路延迟排序、预取选路与列表状态展示。
+>
+> 下方 2.1–2.3 记录的是**探测机制本身的实现与历史实测**，其中"安全移除"一节已不再生效。
 
 ### 2.1 原实现缺陷
 
@@ -127,7 +131,7 @@ channel_rebuild hidden=... remain=1173   （前 140 个频道分七批清理，�
 
 | 文件 | 变更 |
 |------|------|
-| `app/src/main/java/com/lwtdzh/yangshipinwrapper4tv/MainActivity.java` | 频道探测与隐藏、首帧回调、ExoPlayer 低配策略、启动闹钟、Prefs 清理、正则与城市索引、列表加载简化 |
+| `app/src/main/java/com/lwtdzh/yangshipinwrapper4tv/MainActivity.java` | 频道探测（仅采集线路状态，不过滤列表）、首帧回调、ExoPlayer 低配策略、启动闹钟、Prefs 清理、正则与城市索引、列表加载简化 |
 | `app/src/main/java/com/lwtdzh/yangshipinwrapper4tv/IjkPlayerHelper.java` | 实例复用、Surface 回调成对管理、解码参数、硬解开关、缓冲参数 |
 | `app/src/main/AndroidManifest.xml`、`app/build.gradle`、`player/build.gradle`、`YSPApplication.java`、`exo/HlsErrorHandlingPolicy.java` | 配套调整 |
 
@@ -139,12 +143,12 @@ channel_rebuild hidden=... remain=1173   （前 140 个频道分七批清理，�
 
 | 级别 | 事项 | 说明 |
 |------|------|------|
-| 高 | **HTTPS 握手失败可能误删正常源** | Android 4.4 的老 TLS 栈对部分证书链不兼容，日志中 `SSLHandshakeException` 的源被判死。若某频道所有线路均为 HTTPS 且握手失败，会被隐藏。建议后续对"仅因握手失败而全灭"的频道保留并在列表中标注，而不是直接移除 |
+| 高 | **HTTPS 握手失败可能误判正常线路** | Android 4.4 的老 TLS 栈对部分证书链不兼容，日志中 `SSLHandshakeException` 的源被判死。频道不再被移除，但被判死的线路会排到后面、且不会被自动选中，可能让一个其实可播的频道起播变慢 |
 | 高 | 全量串行探测耗时 | 1260 个频道串行扫描，靠"找到好线路即停"与 2.5s 超时控制；最坏情况（全坏源）耗时较长，但运行在后台低优先级线程，不阻塞播放 |
 | 中 | API 19 列表仍手动构建 View | `manualRenderChannelList()` 仍是全量 `removeAllViews` + 逐项新建，菜单打开时仍会产生较多短命 View。彻底解决需改为固定行高 + 视图复用 |
 | 中 | `MainActivity.java` 4809 行 | 职责仍高度耦合（UI、网络、播放、菜单、支付、更新），性能问题定位成本高 |
 | 中 | 全局信任所有证书 | 静态块中 `X509TrustManager` 不校验 + 主机名校验关闭，影响应用内所有 HTTPS（含支付、更新下载）。Android 4.4 兼容需要它，但应限定作用域 |
-| 低 | 隐藏频道不可恢复 | 被移除的频道在下次拉取列表前不会回来；当前播放频道受保护，但用户无法手动"显示全部" |
+| 低 | 坏频道仍占列表 | 探测失败的频道现在保留在列表中，切到它时会走错误分级与重试链，最终提示"本线路临时维护中"。用户可手动换线路 |
 
 ---
 

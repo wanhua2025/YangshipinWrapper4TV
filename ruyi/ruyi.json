@@ -1,8 +1,8 @@
 {
     "version": "1.0",
     "epg_url": "http:\/\/124.223.198.234:1905\/playback.xml",
-    "channels_count": 1393,
-    "generated_at": 1791695172,
+    "channels_count": 625,
+    "generated_at": 1798556506,
     "sources": [
         {
             "id": "ysp_interface",
@@ -17,6 +17,8 @@
     "settings": {
         "auto_switch": true,
         "max_sources_per_channel": 5,
-        "connect_timeout": 8
+        "connect_timeout": 8,
+        "auto_sync_enabled": true,
+        "auto_sync_interval": 3600
     }
 }
